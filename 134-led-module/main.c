@@ -4,14 +4,26 @@
 #include "log.h"
 #include "device.h"
 const uint BUTTON_PIN = 15;
-const uint DEBOUNCE_MS = 20;
+const uint DEBOUNCE_MS = 50;
 
 bool get_button_debounce(uint pin)
 {
-    bool state = gpio_get(pin);
-    sleep_ms(DEBOUNCE_MS);
-    // Accept an active-low press only after two low samples.
-    return state || gpio_get(pin);
+    static bool stable = true;
+    static bool candidate = true;
+    static uint64_t changed_at_us = 0;
+    bool raw = gpio_get(pin);
+    uint64_t now_us = time_us_64();
+
+    if (raw != candidate)
+    {
+        candidate = raw;
+        changed_at_us = now_us;
+    }
+    // Confirm both press and release only after a stable input interval.
+    if (now_us - changed_at_us >= (uint64_t)DEBOUNCE_MS * 1000)
+        stable = candidate;
+    sleep_ms(1);
+    return stable;
 }
 
 void handle_command(int command)
