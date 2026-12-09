@@ -1,0 +1,44 @@
+Практика 2.1.5. Измерения на Pico, 2026-12-09.
+До: revision, version, name[13]; sizeof=24, поля=18, заполнение=6.
+После: version, name[13], revision; sizeof=20, поля=18, заполнение=2.
+Сэкономлено 4 байта на структуру. Значения полей не изменились.
+До: revision offset 0; version offset 4; name offset 8. Три байта заполнения между revision и version, ещё три в конце.
+После: version offset 0; name offset 4; revision offset 17. Заполнения между полями нет, два байта остались в конце для выравнивания до 4.
+Адреса, размеры и секция .data проверены по ELF каждой сборки; значения полей проверены по её BIN.
+
+===== before : исходный журнал обмена =====
+задание: 2.1.5
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 530328473075571C
+порт: COM3
+начало: 2026-12-09T19:42:12
+   0.000 --> dev_info
+   0.016 <-- dev_info
+   0.016 <-- dbg read_line:123 got dev_info
+   0.016 <-- struct          address     size offset value
+   0.016 <-- device_card     0x20000f9c    24
+   0.016 <-- - version       0x20000fa0     4      4 0x00010000
+   0.016 <-- - name          0x20000fa4    13      8 es-cmd-usb
+   0.016 <-- - revision      0x20000f9c     1      0 2
+   0.016 <-- fields 18, sizeof 24, padding 6
+итог: отправлено команд 1, принято строк 8
+
+===== after : исходный журнал обмена =====
+задание: 2.1.5
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 530328473075571C
+порт: COM3
+начало: 2026-12-09T19:42:37
+   0.000 --> dev_info
+   0.000 <-- dev_info
+   0.015 <-- dbg read_line:123 got dev_info
+   0.015 <-- struct          address     size offset value
+   0.015 <-- device_card     0x20000f9c    20
+   0.015 <-- - version       0x20000f9c     4      0 0x00010000
+   0.015 <-- - name          0x20000fa0    13      4 es-cmd-usb
+   0.015 <-- - revision      0x20000fad     1     17 2
+   0.015 <-- fields 18, sizeof 20, padding 2
+итог: отправлено команд 1, принято строк 8
+
