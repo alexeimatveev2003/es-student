@@ -1,0 +1,77 @@
+Real Pico const experiment: 2.1.3
+const commands: section .rodata, address 0x10007254
+mutable commands: section .data, address 0x20000f9c
+table bytes: 48
+data RAM bytes: 4032 -> 4080
+text range bytes: 30252 -> 30268
+image bytes: 34540 -> 34604
+PASS: table moved from flash to SRAM; data RAM increased by 48 bytes.
+Both device reports were checked against their own ELF, MAP and BIN.
+
+CONST DEVICE REPORT
+задание: 2.1.3
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 530328473075571C
+порт: COM3
+начало: 2026-12-09T19:05:54
+   0.000 --> mem_info
+   0.016 <-- mem_info
+   0.016 <-- dbg read_line:109 got mem_info
+   0.016 <-- area       start      end        size
+   0.016 <-- flash      0x10000000 0x10200000  2097152
+   0.016 <-- sram       0x20000000 0x20042000   270336
+   0.031 <-- rom        0x00000000 0x00004000    16384
+   0.031 <-- image      0x10000000 0x100086ec    34540
+   0.031 <-- free       0x100086ec 0x10200000  2062612
+   0.031 <-- boot2      0x10000000 0x10000100      256
+   0.047 <-- text       0x10000100 0x1000772c    30252
+   0.047 <-- data flash 0x1000772c 0x100086ec     4032
+   0.047 <-- data ram   0x200000c0 0x20001080     4032
+   0.062 <-- bss        0x20001080 0x20001cc4     3140
+   0.062 <-- heap       0x20001cc4 0x20040000   254780
+   0.078 <-- stack      0x20041800 0x20042000     2048
+   0.078 <-- total
+   0.078 <-- flash image    34540 = boot2 256 + text 30252 + data 4032
+   0.094 <-- flash free   2062612 of 2097152
+   0.094 <-- ram used        7172 = data 4032 + bss 3140
+   0.094 <-- ram free      254780 for heap and 2048 for stack
+итог: отправлено команд 1, принято строк 20
+
+
+MUTABLE DEVICE REPORT
+задание: 2.1.3
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 530328473075571C
+порт: COM3
+начало: 2026-12-09T19:06:57
+   0.000 --> mem_info
+   0.000 <-- mem_info
+   0.000 <-- dbg read_line:109 got mem_info
+   0.016 <-- area       start      end        size
+   0.016 <-- flash      0x10000000 0x10200000  2097152
+   0.016 <-- sram       0x20000000 0x20042000   270336
+   0.016 <-- rom        0x00000000 0x00004000    16384
+   0.016 <-- image      0x10000000 0x1000872c    34604
+   0.016 <-- free       0x1000872c 0x10200000  2062548
+   0.031 <-- boot2      0x10000000 0x10000100      256
+   0.031 <-- text       0x10000100 0x1000773c    30268
+   0.031 <-- data flash 0x1000773c 0x1000872c     4080
+   0.031 <-- data ram   0x200000c0 0x200010b0     4080
+   0.031 <-- bss        0x200010b0 0x20001cf4     3140
+   0.047 <-- heap       0x20001cf4 0x20040000   254732
+   0.047 <-- stack      0x20041800 0x20042000     2048
+   0.047 <-- total
+   0.047 <-- flash image    34604 = boot2 256 + text 30268 + data 4080
+   0.047 <-- flash free   2062548 of 2097152
+   0.047 <-- ram used        7220 = data 4080 + bss 3140
+   0.047 <-- ram free      254732 for heap and 2048 for stack
+итог: отправлено команд 1, принято строк 20
+
+
+Compiler-dependent code generation differences:
+read_line: 372 -> 300 code bytes
+strcmp: absent -> 132 code bytes
+The full image size is not invariant under this source change.
+PASS: final const firmware restored on Pico; final hardware log matches final ELF/MAP/BIN.

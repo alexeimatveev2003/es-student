@@ -8,9 +8,10 @@ add_executable(${PROJECT_NAME} main.c
     led/led.c
     logging/log.c
     device/device.c
+    memory/memory.c
 )
 target_link_libraries(${PROJECT_NAME} pico_stdlib pico_unique_id)
-target_include_directories(${PROJECT_NAME} PRIVATE led logging device)
+target_include_directories(${PROJECT_NAME} PRIVATE led logging device memory)
 target_compile_definitions(${PROJECT_NAME} PRIVATE DEVICE_BOARD="${PICO_BOARD}")
 if(DEFINED LOG_LEVEL)
     target_compile_definitions(${PROJECT_NAME} PRIVATE LOG_LEVEL=${LOG_LEVEL})
