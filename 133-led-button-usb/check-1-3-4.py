@@ -36,7 +36,7 @@ def talk(board):
             exchange.append((time.monotonic() - started, "-->", command))
             answer = port.readline().decode("ascii", "replace").strip()
             exchange.append((time.monotonic() - started, "<--", answer))
-            print("%s → %s" % (command, answer), end="\r\n")
+            print("%s -> %s" % (command, answer), end="\r\n")
             time.sleep(0.5)
     return exchange
 
