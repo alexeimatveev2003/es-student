@@ -1,0 +1,343 @@
+Практика 2.1.4. Измерения на Pico, 2026-12-09.
+Плата отключена пользователем от USB и подключена снова. Между before-power-cycle и after-power-cycle прошивка НЕ записывалась.
+Исходник окончательной версии содержит free(heap_variable).
+Все четыре записи проверены по ELF/BIN соответствующей сборки: адреса, первые полусловa кода, таблица команд, строки, секции, счётчики, стек и куча.
+
+free
+  data_variable: 0x20000f9c = 101, 0x20000f9c = 102, 0x20000f9c = 103
+  bss_variable: 0x20001eb4 = 1, 0x20001eb4 = 2, 0x20001eb4 = 3
+  stack_variable: 0x20041f7c = 1946, 0x20041f7c = 1946, 0x20041f7c = 1946
+  heap_variable: 0x200023b0 = 1951, 0x200023b0 = 1951, 0x200023b0 = 1951
+
+leak
+  data_variable: 0x20000f9c = 101, 0x20000f9c = 102, 0x20000f9c = 103
+  bss_variable: 0x20001eb4 = 1, 0x20001eb4 = 2, 0x20001eb4 = 3
+  stack_variable: 0x20041f7c = 1946, 0x20041f7c = 1946, 0x20041f7c = 1946
+  heap_variable: 0x200023b0 = 1951, 0x200023c0 = 1951, 0x200023d0 = 1951
+
+before-power-cycle
+  data_variable: 0x20000f9c = 101, 0x20000f9c = 102, 0x20000f9c = 103
+  bss_variable: 0x20001eb4 = 1, 0x20001eb4 = 2, 0x20001eb4 = 3
+  stack_variable: 0x20041f7c = 1946, 0x20041f7c = 1946, 0x20041f7c = 1946
+  heap_variable: 0x200023b0 = 1951, 0x200023b0 = 1951, 0x200023b0 = 1951
+
+after-power-cycle
+  data_variable: 0x20000f9c = 101, 0x20000f9c = 102, 0x20000f9c = 103
+  bss_variable: 0x20001eb4 = 1, 0x20001eb4 = 2, 0x20001eb4 = 3
+  stack_variable: 0x20041f7c = 1946, 0x20041f7c = 1946, 0x20041f7c = 1946
+  heap_variable: 0x200023b0 = 1951, 0x200023b0 = 1951, 0x200023b0 = 1951
+
+Выводы: повторные вызовы увеличивают глобальные счётчики; free позволяет повторно выдать тот же блок; без free адрес блока растёт. После отключения питания первый вызов снова дал data_variable=101 и bss_variable=1: запуск восстановил .data и обнулил .bss.
+
+===== free : исходный журнал обмена =====
+задание: 2.1.4
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 530328473075571C
+порт: COM3
+начало: 2026-12-09T19:31:36
+   0.000 --> fw_info
+   0.016 <-- fw_info
+   0.016 <-- dbg read_line:117 got fw_info
+   0.016 <-- object          address     value
+   0.016 <-- main            0x100004b9  0xb5f0
+   0.016 <-- fw_info         0x100006ed  0x4b49
+   0.016 <-- commands        0x10007efc
+   0.031 <-- - enable        0x10000281
+   0.031 <-- - disable       0x100002bd
+   0.031 <-- - info          0x100002f9
+   0.031 <-- - version       0x10000301
+   0.031 <-- - ping          0x10000309
+   0.031 <-- - mem_info      0x10000319
+   0.031 <-- - fw_info       0x10000321
+   0.031 <-- DEVICE_NAME     0x10007990  es-led-module
+   0.031 <-- FIRMWARE_VERSION 0x10007988  1.0.0
+   0.031 <-- DEVICE_PROJECT  0x100079fc  211-command-usb
+   0.047 <-- DEVICE_BOARD    0x10007a58  pico
+   0.047 <-- DEVICE_REPO     0x10007a1c  https://github.com/alexeimatveev2003/es-student
+   0.047 <-- data_variable   0x20000f9c  101
+   0.047 <-- bss_variable    0x20001eb4  1
+   0.047 <-- stack_variable  0x20041f7c  1946
+   0.047 <-- heap_variable   0x200023b0  1951
+   2.094 --> fw_info
+   2.109 <-- fw_info
+   2.109 <-- dbg read_line:117 got fw_info
+   2.109 <-- object          address     value
+   2.109 <-- main            0x100004b9  0xb5f0
+   2.109 <-- fw_info         0x100006ed  0x4b49
+   2.109 <-- commands        0x10007efc
+   2.109 <-- - enable        0x10000281
+   2.109 <-- - disable       0x100002bd
+   2.109 <-- - info          0x100002f9
+   2.125 <-- - version       0x10000301
+   2.125 <-- - ping          0x10000309
+   2.125 <-- - mem_info      0x10000319
+   2.125 <-- - fw_info       0x10000321
+   2.125 <-- DEVICE_NAME     0x10007990  es-led-module
+   2.125 <-- FIRMWARE_VERSION 0x10007988  1.0.0
+   2.125 <-- DEVICE_PROJECT  0x100079fc  211-command-usb
+   2.125 <-- DEVICE_BOARD    0x10007a58  pico
+   2.125 <-- DEVICE_REPO     0x10007a1c  https://github.com/alexeimatveev2003/es-student
+   2.125 <-- data_variable   0x20000f9c  102
+   2.125 <-- bss_variable    0x20001eb4  2
+   2.125 <-- stack_variable  0x20041f7c  1946
+   2.125 <-- heap_variable   0x200023b0  1951
+   4.172 --> fw_info
+   4.187 <-- fw_info
+   4.187 <-- dbg read_line:117 got fw_info
+   4.187 <-- object          address     value
+   4.187 <-- main            0x100004b9  0xb5f0
+   4.187 <-- fw_info         0x100006ed  0x4b49
+   4.187 <-- commands        0x10007efc
+   4.187 <-- - enable        0x10000281
+   4.187 <-- - disable       0x100002bd
+   4.187 <-- - info          0x100002f9
+   4.203 <-- - version       0x10000301
+   4.203 <-- - ping          0x10000309
+   4.203 <-- - mem_info      0x10000319
+   4.203 <-- - fw_info       0x10000321
+   4.203 <-- DEVICE_NAME     0x10007990  es-led-module
+   4.203 <-- FIRMWARE_VERSION 0x10007988  1.0.0
+   4.203 <-- DEVICE_PROJECT  0x100079fc  211-command-usb
+   4.219 <-- DEVICE_BOARD    0x10007a58  pico
+   4.219 <-- DEVICE_REPO     0x10007a1c  https://github.com/alexeimatveev2003/es-student
+   4.219 <-- data_variable   0x20000f9c  103
+   4.219 <-- bss_variable    0x20001eb4  3
+   4.219 <-- stack_variable  0x20041f7c  1946
+   4.234 <-- heap_variable   0x200023b0  1951
+итог: отправлено команд 3, принято строк 66
+
+===== leak : исходный журнал обмена =====
+задание: 2.1.4
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 530328473075571C
+порт: COM3
+начало: 2026-12-09T19:33:58
+   0.000 --> fw_info
+   0.016 <-- fw_info
+   0.016 <-- dbg read_line:117 got fw_info
+   0.016 <-- object          address     value
+   0.016 <-- main            0x100004b9  0xb5f0
+   0.016 <-- fw_info         0x100006ed  0x4b47
+   0.016 <-- commands        0x10007edc
+   0.031 <-- - enable        0x10000281
+   0.031 <-- - disable       0x100002bd
+   0.031 <-- - info          0x100002f9
+   0.031 <-- - version       0x10000301
+   0.031 <-- - ping          0x10000309
+   0.031 <-- - mem_info      0x10000319
+   0.031 <-- - fw_info       0x10000321
+   0.031 <-- DEVICE_NAME     0x10007970  es-led-module
+   0.031 <-- FIRMWARE_VERSION 0x10007968  1.0.0
+   0.047 <-- DEVICE_PROJECT  0x100079dc  211-command-usb
+   0.047 <-- DEVICE_BOARD    0x10007a38  pico
+   0.047 <-- DEVICE_REPO     0x100079fc  https://github.com/alexeimatveev2003/es-student
+   0.047 <-- data_variable   0x20000f9c  101
+   0.047 <-- bss_variable    0x20001eb4  1
+   0.047 <-- stack_variable  0x20041f7c  1946
+   0.063 <-- heap_variable   0x200023b0  1951
+   2.094 --> fw_info
+   2.110 <-- fw_info
+   2.110 <-- dbg read_line:117 got fw_info
+   2.110 <-- object          address     value
+   2.110 <-- main            0x100004b9  0xb5f0
+   2.110 <-- fw_info         0x100006ed  0x4b47
+   2.110 <-- commands        0x10007edc
+   2.110 <-- - enable        0x10000281
+   2.125 <-- - disable       0x100002bd
+   2.125 <-- - info          0x100002f9
+   2.125 <-- - version       0x10000301
+   2.125 <-- - ping          0x10000309
+   2.125 <-- - mem_info      0x10000319
+   2.125 <-- - fw_info       0x10000321
+   2.141 <-- DEVICE_NAME     0x10007970  es-led-module
+   2.141 <-- FIRMWARE_VERSION 0x10007968  1.0.0
+   2.141 <-- DEVICE_PROJECT  0x100079dc  211-command-usb
+   2.141 <-- DEVICE_BOARD    0x10007a38  pico
+   2.141 <-- DEVICE_REPO     0x100079fc  https://github.com/alexeimatveev2003/es-student
+   2.141 <-- data_variable   0x20000f9c  102
+   2.141 <-- bss_variable    0x20001eb4  2
+   2.141 <-- stack_variable  0x20041f7c  1946
+   2.156 <-- heap_variable   0x200023c0  1951
+   4.188 --> fw_info
+   4.188 <-- fw_info
+   4.188 <-- dbg read_line:117 got fw_info
+   4.203 <-- object          address     value
+   4.203 <-- main            0x100004b9  0xb5f0
+   4.203 <-- fw_info         0x100006ed  0x4b47
+   4.203 <-- commands        0x10007edc
+   4.203 <-- - enable        0x10000281
+   4.203 <-- - disable       0x100002bd
+   4.203 <-- - info          0x100002f9
+   4.203 <-- - version       0x10000301
+   4.203 <-- - ping          0x10000309
+   4.203 <-- - mem_info      0x10000319
+   4.203 <-- - fw_info       0x10000321
+   4.219 <-- DEVICE_NAME     0x10007970  es-led-module
+   4.219 <-- FIRMWARE_VERSION 0x10007968  1.0.0
+   4.219 <-- DEVICE_PROJECT  0x100079dc  211-command-usb
+   4.219 <-- DEVICE_BOARD    0x10007a38  pico
+   4.219 <-- DEVICE_REPO     0x100079fc  https://github.com/alexeimatveev2003/es-student
+   4.219 <-- data_variable   0x20000f9c  103
+   4.219 <-- bss_variable    0x20001eb4  3
+   4.219 <-- stack_variable  0x20041f7c  1946
+   4.235 <-- heap_variable   0x200023d0  1951
+итог: отправлено команд 3, принято строк 66
+
+===== before-power-cycle : исходный журнал обмена =====
+задание: 2.1.4
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 530328473075571C
+порт: COM3
+начало: 2026-12-09T19:35:25
+   0.000 --> fw_info
+   0.016 <-- fw_info
+   0.016 <-- dbg read_line:117 got fw_info
+   0.016 <-- object          address     value
+   0.016 <-- main            0x100004b9  0xb5f0
+   0.016 <-- fw_info         0x100006ed  0x4b49
+   0.016 <-- commands        0x10007efc
+   0.031 <-- - enable        0x10000281
+   0.031 <-- - disable       0x100002bd
+   0.031 <-- - info          0x100002f9
+   0.031 <-- - version       0x10000301
+   0.031 <-- - ping          0x10000309
+   0.031 <-- - mem_info      0x10000319
+   0.031 <-- - fw_info       0x10000321
+   0.047 <-- DEVICE_NAME     0x10007990  es-led-module
+   0.047 <-- FIRMWARE_VERSION 0x10007988  1.0.0
+   0.047 <-- DEVICE_PROJECT  0x100079fc  211-command-usb
+   0.047 <-- DEVICE_BOARD    0x10007a58  pico
+   0.047 <-- DEVICE_REPO     0x10007a1c  https://github.com/alexeimatveev2003/es-student
+   0.063 <-- data_variable   0x20000f9c  101
+   0.063 <-- bss_variable    0x20001eb4  1
+   0.063 <-- stack_variable  0x20041f7c  1946
+   0.063 <-- heap_variable   0x200023b0  1951
+   2.109 --> fw_info
+   2.109 <-- fw_info
+   2.109 <-- dbg read_line:117 got fw_info
+   2.109 <-- object          address     value
+   2.125 <-- main            0x100004b9  0xb5f0
+   2.125 <-- fw_info         0x100006ed  0x4b49
+   2.125 <-- commands        0x10007efc
+   2.125 <-- - enable        0x10000281
+   2.125 <-- - disable       0x100002bd
+   2.125 <-- - info          0x100002f9
+   2.125 <-- - version       0x10000301
+   2.141 <-- - ping          0x10000309
+   2.141 <-- - mem_info      0x10000319
+   2.141 <-- - fw_info       0x10000321
+   2.141 <-- DEVICE_NAME     0x10007990  es-led-module
+   2.141 <-- FIRMWARE_VERSION 0x10007988  1.0.0
+   2.156 <-- DEVICE_PROJECT  0x100079fc  211-command-usb
+   2.156 <-- DEVICE_BOARD    0x10007a58  pico
+   2.156 <-- DEVICE_REPO     0x10007a1c  https://github.com/alexeimatveev2003/es-student
+   2.172 <-- data_variable   0x20000f9c  102
+   2.172 <-- bss_variable    0x20001eb4  2
+   2.172 <-- stack_variable  0x20041f7c  1946
+   2.172 <-- heap_variable   0x200023b0  1951
+   4.203 --> fw_info
+   4.219 <-- fw_info
+   4.219 <-- dbg read_line:117 got fw_info
+   4.219 <-- object          address     value
+   4.219 <-- main            0x100004b9  0xb5f0
+   4.234 <-- fw_info         0x100006ed  0x4b49
+   4.234 <-- commands        0x10007efc
+   4.234 <-- - enable        0x10000281
+   4.234 <-- - disable       0x100002bd
+   4.234 <-- - info          0x100002f9
+   4.234 <-- - version       0x10000301
+   4.234 <-- - ping          0x10000309
+   4.250 <-- - mem_info      0x10000319
+   4.250 <-- - fw_info       0x10000321
+   4.250 <-- DEVICE_NAME     0x10007990  es-led-module
+   4.250 <-- FIRMWARE_VERSION 0x10007988  1.0.0
+   4.250 <-- DEVICE_PROJECT  0x100079fc  211-command-usb
+   4.266 <-- DEVICE_BOARD    0x10007a58  pico
+   4.266 <-- DEVICE_REPO     0x10007a1c  https://github.com/alexeimatveev2003/es-student
+   4.266 <-- data_variable   0x20000f9c  103
+   4.266 <-- bss_variable    0x20001eb4  3
+   4.281 <-- stack_variable  0x20041f7c  1946
+   4.281 <-- heap_variable   0x200023b0  1951
+итог: отправлено команд 3, принято строк 66
+
+===== after-power-cycle : исходный журнал обмена =====
+задание: 2.1.4
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 530328473075571C
+порт: COM3
+начало: 2026-12-09T19:36:24
+   0.000 --> fw_info
+   0.000 <-- fw_info
+   0.000 <-- dbg read_line:117 got fw_info
+   0.000 <-- object          address     value
+   0.000 <-- main            0x100004b9  0xb5f0
+   0.016 <-- fw_info         0x100006ed  0x4b49
+   0.016 <-- commands        0x10007efc
+   0.016 <-- - enable        0x10000281
+   0.016 <-- - disable       0x100002bd
+   0.016 <-- - info          0x100002f9
+   0.016 <-- - version       0x10000301
+   0.016 <-- - ping          0x10000309
+   0.016 <-- - mem_info      0x10000319
+   0.016 <-- - fw_info       0x10000321
+   0.016 <-- DEVICE_NAME     0x10007990  es-led-module
+   0.016 <-- FIRMWARE_VERSION 0x10007988  1.0.0
+   0.016 <-- DEVICE_PROJECT  0x100079fc  211-command-usb
+   0.016 <-- DEVICE_BOARD    0x10007a58  pico
+   0.016 <-- DEVICE_REPO     0x10007a1c  https://github.com/alexeimatveev2003/es-student
+   0.016 <-- data_variable   0x20000f9c  101
+   0.016 <-- bss_variable    0x20001eb4  1
+   0.016 <-- stack_variable  0x20041f7c  1946
+   0.016 <-- heap_variable   0x200023b0  1951
+   2.062 --> fw_info
+   2.062 <-- fw_info
+   2.062 <-- dbg read_line:117 got fw_info
+   2.062 <-- object          address     value
+   2.062 <-- main            0x100004b9  0xb5f0
+   2.062 <-- fw_info         0x100006ed  0x4b49
+   2.062 <-- commands        0x10007efc
+   2.078 <-- - enable        0x10000281
+   2.078 <-- - disable       0x100002bd
+   2.078 <-- - info          0x100002f9
+   2.078 <-- - version       0x10000301
+   2.078 <-- - ping          0x10000309
+   2.078 <-- - mem_info      0x10000319
+   2.078 <-- - fw_info       0x10000321
+   2.078 <-- DEVICE_NAME     0x10007990  es-led-module
+   2.078 <-- FIRMWARE_VERSION 0x10007988  1.0.0
+   2.078 <-- DEVICE_PROJECT  0x100079fc  211-command-usb
+   2.078 <-- DEVICE_BOARD    0x10007a58  pico
+   2.078 <-- DEVICE_REPO     0x10007a1c  https://github.com/alexeimatveev2003/es-student
+   2.078 <-- data_variable   0x20000f9c  102
+   2.078 <-- bss_variable    0x20001eb4  2
+   2.078 <-- stack_variable  0x20041f7c  1946
+   2.078 <-- heap_variable   0x200023b0  1951
+   4.125 --> fw_info
+   4.125 <-- fw_info
+   4.125 <-- dbg read_line:117 got fw_info
+   4.125 <-- object          address     value
+   4.141 <-- main            0x100004b9  0xb5f0
+   4.141 <-- fw_info         0x100006ed  0x4b49
+   4.141 <-- commands        0x10007efc
+   4.141 <-- - enable        0x10000281
+   4.141 <-- - disable       0x100002bd
+   4.141 <-- - info          0x100002f9
+   4.141 <-- - version       0x10000301
+   4.141 <-- - ping          0x10000309
+   4.141 <-- - mem_info      0x10000319
+   4.141 <-- - fw_info       0x10000321
+   4.141 <-- DEVICE_NAME     0x10007990  es-led-module
+   4.141 <-- FIRMWARE_VERSION 0x10007988  1.0.0
+   4.141 <-- DEVICE_PROJECT  0x100079fc  211-command-usb
+   4.141 <-- DEVICE_BOARD    0x10007a58  pico
+   4.141 <-- DEVICE_REPO     0x10007a1c  https://github.com/alexeimatveev2003/es-student
+   4.141 <-- data_variable   0x20000f9c  103
+   4.141 <-- bss_variable    0x20001eb4  3
+   4.141 <-- stack_variable  0x20041f7c  1946
+   4.141 <-- heap_variable   0x200023b0  1951
+итог: отправлено команд 3, принято строк 66
+
