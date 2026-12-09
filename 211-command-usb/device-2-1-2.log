@@ -1,0 +1,32 @@
+задание: 2.1.2
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 530328473075571C
+порт: COM3
+начало: 2026-12-09T18:57:56
+   0.000 --> enable
+   0.000 <-- enable
+   0.000 <-- dbg read_line:102 got enable
+   0.016 <-- inf cmd_enable:39 led on
+   2.047 --> disable
+   2.062 <-- disable
+   2.062 <-- dbg read_line:102 got disable
+   2.062 <-- inf cmd_disable:45 led off
+   4.109 --> info
+   4.109 <-- info
+   4.109 <-- dbg read_line:102 got info
+   4.109 <-- pico-sdk: 2.3.0
+   4.109 <-- project: 211-command-usb
+   4.109 <-- repo: https://github.com/alexeimatveev2003/es-student
+   4.109 <-- board: pico
+   4.109 <-- serial: 530328473075571C
+   4.125 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   6.156 --> ping
+   6.172 <-- ping
+   6.172 <-- dbg read_line:102 got ping
+   6.172 <-- pong
+   8.219 --> nosuchcommand
+   8.234 <-- nosuchcommand
+   8.234 <-- dbg read_line:102 got nosuchcommand
+   8.234 <-- err handle_command:84 unknown command: nosuchcommand
+итог: отправлено команд 5, принято строк 20
