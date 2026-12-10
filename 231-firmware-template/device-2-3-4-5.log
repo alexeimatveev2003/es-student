@@ -1,0 +1,106 @@
+Pico 530328473075571C COM3
+   0.203 --> pi
+   0.203 <-- pi
+   0.203 <-- pi: not started
+   0.390 --> pi_start 0
+   0.390 <-- pi_start 0
+   0.390 <-- error: terms must be greater than 0
+   0.562 --> pi_start -1
+   0.578 <-- pi_start -1
+   0.578 <-- error: usage pi_start [<terms>]
+   0.750 --> pi_start 4294967296
+   0.765 <-- pi_start 4294967296
+   0.765 <-- error: usage pi_start [<terms>]
+   0.937 --> pi_start 1 2
+   0.953 <-- pi_start 1 2
+   0.953 <-- error: usage pi_start [<terms>]
+   1.125 --> pi_start 1
+   1.140 <-- pi_start 1
+   1.140 <-- pi: started, 1 terms
+   1.312 --> pi
+   1.312 <-- pi
+   1.328 <-- pi: 4.000000000 in 0 ms
+   1.500 --> pi_start 2
+   1.515 <-- pi_start 2
+   1.515 <-- pi: started, 2 terms
+   1.703 --> pi
+   1.703 <-- pi
+   1.703 <-- pi: 2.666666667 in 0 ms
+   1.875 --> pi_start 65
+   1.890 <-- pi_start 65
+   1.890 <-- pi: started, 65 terms
+   2.062 --> pi
+   2.062 <-- pi
+   2.062 <-- pi: 3.156976359 in 1 ms
+   2.250 --> profiling_reset
+   2.265 <-- profiling_reset
+   2.265 <-- profiling reset
+   2.437 --> pi_start
+   2.437 <-- pi_start
+   2.437 <-- pi: started, 1000000 terms
+   2.625 --> pi
+   2.625 <-- pi
+   2.625 <-- pi: running
+   2.812 --> pi_start
+   2.812 <-- pi_start
+   2.812 <-- error: pi is busy
+   3.000 --> uptime
+   3.000 <-- uptime
+   3.000 <-- uptime: 4802 ms
+   3.187 --> led_enable
+   3.203 <-- led_enable
+   3.203 <-- led: on, period 1000 ms
+   3.375 --> led_blink
+   3.375 <-- led_blink
+   3.390 <-- led: blink, period 1000 ms
+   3.562 --> button
+   3.562 <-- button
+   3.562 <-- button: released, presses 0
+   3.750 --> pi
+   3.750 <-- pi
+   3.750 <-- pi: running
+   4.296 --> pi
+   4.296 <-- pi
+   4.312 <-- pi: running
+   4.843 --> pi
+   4.843 <-- pi
+   4.859 <-- pi: running
+   5.390 --> pi
+   5.390 <-- pi
+   5.390 <-- pi: running
+   5.937 --> pi
+   5.937 <-- pi
+   5.937 <-- pi: running
+   6.500 --> pi
+   6.500 <-- pi
+   6.500 <-- pi: running
+   7.031 --> pi
+   7.046 <-- pi
+   7.046 <-- pi: running
+   7.578 --> pi
+   7.578 <-- pi
+   7.578 <-- pi: running
+   8.125 --> pi
+   8.125 <-- pi
+   8.125 <-- pi: running
+   8.671 --> pi
+   8.671 <-- pi
+   8.671 <-- pi: 3.141591654 in 5973 ms
+   8.921 --> profiling
+   8.921 <-- profiling
+   8.921 <-- loop       count 56189 mean 116.96 us  max 1193 us
+   8.921 <-- command    count 56189 mean 9.41 us  max 944 us
+   8.921 <-- led        count 56190 mean 3.73 us  max 113 us
+   8.921 <-- button     count 56190 mean 3.39 us  max 137 us
+   8.921 <-- pi         count 56190 mean 92.50 us  max 319 us
+   9.359 --> info
+   9.359 <-- info
+   9.359 <-- name: es-firmware-template
+   9.359 <-- version: 1.0.0
+   9.359 <-- project: 231-firmware-template
+   9.359 <-- repo: https://github.com/alexeimatveev2003/es-student
+   9.359 <-- board: pico
+   9.359 <-- serial: 530328473075571C
+   9.359 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   9.359 <-- pico-sdk: 2.3.0
+PASS: pi result 3.141591654, total 5973 ms; max pi portion 319 us; five stopwatches; responsive commands.

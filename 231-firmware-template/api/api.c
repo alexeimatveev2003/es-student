@@ -1,7 +1,9 @@
 #include "api.h"
+#include "button-task.h"
 #include "device/device.h"
 #include "profiling/profiling.h"
 #include "led-task.h"
+#include "pi-task.h"
 #include "systime/systime.h"
 #include "firmware.h"
 #include <errno.h>
@@ -44,23 +46,28 @@ static void cmd_uptime(const command_t *command)
     (void)command;
     printf("uptime: %llu ms\n", (unsigned long long)systime_ms());
 }
-static void cmd_calc_pi(const command_t *command)
+static void cmd_pi_start(const command_t *command)
 {
     uint32_t terms = 1000000;
     if (command->argc > 1 || (command->argc == 1 && !parse_u32(command->argv[0], &terms))) {
-        puts("error: usage calc_pi [terms]");
+        puts("error: usage pi_start [<terms>]");
         return;
     }
     if (terms == 0) { puts("error: terms must be greater than 0"); return; }
-    uint64_t start = systime_us();
-    double sum = 0.0;
-    for (uint32_t i = 0; i < terms; ++i) {
-        double term = 1.0 / (2.0 * i + 1.0);
-        sum += (i & 1u) ? -term : term;
+    if (!pi_task_start(terms)) { puts("error: pi is busy"); return; }
+    printf("pi: started, %u terms\n", (unsigned)terms);
+}
+static void cmd_pi(const command_t *command)
+{
+    (void)command;
+    pi_result_t result;
+    switch (pi_task_get_result(&result)) {
+    case PI_NOT_STARTED: puts("pi: not started"); break;
+    case PI_RUNNING: puts("pi: running"); break;
+    case PI_READY:
+        printf("pi: %.9f in %llu ms\n", result.value, (unsigned long long)result.elapsed_ms);
+        break;
     }
-    uint64_t elapsed_ms = (systime_us() - start) / 1000;
-    printf("pi: %.9f\n", 4.0 * sum);
-    printf("time: %llu ms\n", (unsigned long long)elapsed_ms);
 }
 static void cmd_profiling(const command_t *command)
 {
@@ -119,10 +126,18 @@ static void cmd_led_period(const command_t *command)
     print_led();
 }
 
+static void cmd_button(const command_t *command)
+{
+    (void)command;
+    printf("button: %s, presses %u\n", button_task_is_pressed() ? "pressed" : "released", (unsigned)button_task_get_press_count());
+}
+
 static const api_command_t commands[] = {
+    {"button", "button state and press count", cmd_button},
     {"info", "device passport", cmd_info},
     {"uptime", "time since reset", cmd_uptime},
-    {"calc_pi", "calculate pi: calc_pi [terms]", cmd_calc_pi},
+    {"pi_start", "start calculation: pi_start [terms]", cmd_pi_start},
+    {"pi", "calculation state or result", cmd_pi},
     {"led_enable", "turn led on", cmd_led_enable},
     {"led_disable", "turn led off", cmd_led_disable},
     {"led_blink", "blink led", cmd_led_blink},
