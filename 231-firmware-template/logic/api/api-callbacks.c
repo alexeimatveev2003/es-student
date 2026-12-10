@@ -1,9 +1,9 @@
-#include "api.h"
-#include "button-task.h"
+#include "api/api-commands.h"
+#include "button-task/button-task.h"
 #include "device/device.h"
 #include "profiling/profiling.h"
-#include "led-task.h"
-#include "pi-task.h"
+#include "led-task/led-task.h"
+#include "pi-task/pi-task.h"
 #include "systime/systime.h"
 #include "firmware.h"
 #include <errno.h>
@@ -11,12 +11,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-typedef struct {
-    const char *name;
-    const char *help;
-    void (*callback)(const command_t *command);
-} api_command_t;
 
 static bool parse_u32(const char *text, uint32_t *result)
 {
@@ -132,7 +126,7 @@ static void cmd_button(const command_t *command)
     printf("button: %s, presses %u\n", button_task_is_pressed() ? "pressed" : "released", (unsigned)button_task_get_press_count());
 }
 
-static const api_command_t commands[] = {
+const api_command_t api_commands[] = {
     {"button", "button state and press count", cmd_button},
     {"info", "device passport", cmd_info},
     {"uptime", "time since reset", cmd_uptime},
@@ -146,23 +140,4 @@ static const api_command_t commands[] = {
     {"profiling_reset", "reset stopwatch statistics", cmd_profiling_reset},
 };
 
-void api_handle(const command_t *command)
-{
-    if (command->truncated) {
-        puts("error: command longer than 63 characters or 4 arguments");
-        return;
-    }
-    if (strcmp(command->name, "help") == 0) {
-        printf("%-18s %s\n", "help", "list of commands");
-        for (size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); ++i)
-            printf("%-18s %s\n", commands[i].name, commands[i].help);
-        return;
-    }
-    for (size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); ++i) {
-        if (strcmp(command->name, commands[i].name) == 0) {
-            commands[i].callback(command);
-            return;
-        }
-    }
-    printf("error: unknown command '%s', try help\n", command->name);
-}
+const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);

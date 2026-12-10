@@ -1,8 +1,8 @@
-#include "led-task.h"
-#include "pico/stdlib.h"
+#include "led-task/led-task.h"
+#include "platform/platform.h"
 #include "systime/systime.h"
 
-#define LED_PIN PICO_DEFAULT_LED_PIN
+static bool output_on;
 static led_state_t led_state;
 static uint32_t led_period_ms = 1000;
 static uint64_t last_us;
@@ -13,13 +13,16 @@ void led_task_set_state(led_state_t state)
     led_state = state;
     switch (state) {
     case LED_STATE_OFF:
-        gpio_put(LED_PIN, false);
+        output_on = false;
+        platform_led_set(output_on);
         break;
     case LED_STATE_ON:
-        gpio_put(LED_PIN, true);
+        output_on = true;
+        platform_led_set(output_on);
         break;
     case LED_STATE_BLINK:
-        gpio_put(LED_PIN, !gpio_get_out_level(LED_PIN));
+        output_on = !output_on;
+        platform_led_set(output_on);
         last_us = systime_us();
         break;
     }
@@ -27,9 +30,6 @@ void led_task_set_state(led_state_t state)
 
 void led_task_init(void)
 {
-    gpio_init(LED_PIN);
-    gpio_put(LED_PIN, false);
-    gpio_set_dir(LED_PIN, GPIO_OUT);
     led_period_ms = 1000;
     led_task_set_state(LED_STATE_BLINK);
 }
@@ -41,8 +41,10 @@ void led_task_handle(void)
     case LED_STATE_ON:
         break;
     case LED_STATE_BLINK:
-        if (systime_period_elapsed(&last_us, (uint64_t)led_period_ms * 500))
-            gpio_put(LED_PIN, !gpio_get_out_level(LED_PIN));
+        if (systime_period_elapsed(&last_us, (uint64_t)led_period_ms * 500)) {
+            output_on = !output_on;
+            platform_led_set(output_on);
+        }
         break;
     }
 }
