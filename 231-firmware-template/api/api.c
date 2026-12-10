@@ -1,7 +1,9 @@
 #include "api.h"
-#include "device.h"
-#include "profiling.h"
-#include "pico/stdlib.h"
+#include "device/device.h"
+#include "profiling/profiling.h"
+#include "led-task.h"
+#include "systime/systime.h"
+#include "firmware.h"
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -27,11 +29,20 @@ static bool parse_u32(const char *text, uint32_t *result)
     return true;
 }
 
-static void cmd_info(const command_t *command) { (void)command; device_info(); }
+static void cmd_info(const command_t *command)
+{
+    (void)command;
+    device_info_t info;
+    device_get_info(&info);
+    printf("name: %s\nversion: %s\nproject: %s\nrepo: %s\n", FIRMWARE_NAME, FIRMWARE_VERSION, FIRMWARE_PROJECT, FIRMWARE_REPO);
+    printf("board: %s\nserial: %s\n", info.board, info.serial);
+    printf("chip: manufacturer 0x%03x, part 0x%04x, revision %u\n", (unsigned)info.manufacturer, (unsigned)info.part, (unsigned)info.revision);
+    printf("pico-sdk: %s\n", info.sdk_version);
+}
 static void cmd_uptime(const command_t *command)
 {
     (void)command;
-    printf("uptime: %llu ms\n", (unsigned long long)(time_us_64() / 1000));
+    printf("uptime: %llu ms\n", (unsigned long long)systime_ms());
 }
 static void cmd_calc_pi(const command_t *command)
 {
@@ -41,34 +52,83 @@ static void cmd_calc_pi(const command_t *command)
         return;
     }
     if (terms == 0) { puts("error: terms must be greater than 0"); return; }
-    uint64_t start = time_us_64();
+    uint64_t start = systime_us();
     double sum = 0.0;
     for (uint32_t i = 0; i < terms; ++i) {
         double term = 1.0 / (2.0 * i + 1.0);
         sum += (i & 1u) ? -term : term;
     }
-    uint64_t elapsed_ms = (time_us_64() - start) / 1000;
+    uint64_t elapsed_ms = (systime_us() - start) / 1000;
     printf("pi: %.9f\n", 4.0 * sum);
     printf("time: %llu ms\n", (unsigned long long)elapsed_ms);
 }
-static void cmd_main_time_exec(const command_t *command)
+static void cmd_profiling(const command_t *command)
 {
     (void)command;
-    printf("iteration avg %.2f us, max %u us\n", profiling_avg_us(), (unsigned)profiling_max_us());
+#if PROFILING_ENABLED
+    profiling_result_t result;
+    for (uint32_t id = 0; id < PROFILING_STOPWATCH_COUNT; ++id) {
+        if (profiling_get(id, &result))
+            printf("%-10s count %u mean %.2f us  max %u us\n", result.name,
+                   (unsigned)result.count, result.mean_us, (unsigned)result.max_us);
+    }
+#else
+    puts("profiling is disabled in this build");
+#endif
 }
-static void cmd_main_time_reset(const command_t *command)
+static void cmd_profiling_reset(const command_t *command)
 {
     (void)command;
-    profiling_reset_max();
-    puts("max reset");
+    profiling_reset();
+    puts("profiling reset");
+}
+
+static void print_led(void)
+{
+    const char *state = "off";
+    switch (led_task_get_state()) {
+    case LED_STATE_OFF: state = "off"; break;
+    case LED_STATE_ON: state = "on"; break;
+    case LED_STATE_BLINK: state = "blink"; break;
+    }
+    printf("led: %s, period %u ms\n", state, (unsigned)led_task_get_period_ms());
+}
+static void cmd_led_enable(const command_t *command)
+{
+    (void)command; led_task_set_state(LED_STATE_ON); print_led();
+}
+static void cmd_led_disable(const command_t *command)
+{
+    (void)command; led_task_set_state(LED_STATE_OFF); print_led();
+}
+static void cmd_led_blink(const command_t *command)
+{
+    (void)command; led_task_set_state(LED_STATE_BLINK); print_led();
+}
+static void cmd_led_period(const command_t *command)
+{
+    uint32_t period_ms;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &period_ms)) {
+        puts("error: usage led_period <period_ms>");
+        return;
+    }
+    if (!led_task_set_period_ms(period_ms)) {
+        puts("error: period_ms must be greater than 0");
+        return;
+    }
+    print_led();
 }
 
 static const api_command_t commands[] = {
     {"info", "device passport", cmd_info},
     {"uptime", "time since reset", cmd_uptime},
     {"calc_pi", "calculate pi: calc_pi [terms]", cmd_calc_pi},
-    {"main_time_exec", "superloop iteration: average and maximum", cmd_main_time_exec},
-    {"main_time_reset", "reset maximum iteration", cmd_main_time_reset},
+    {"led_enable", "turn led on", cmd_led_enable},
+    {"led_disable", "turn led off", cmd_led_disable},
+    {"led_blink", "blink led", cmd_led_blink},
+    {"led_period", "set period: led_period <period_ms>", cmd_led_period},
+    {"profiling", "stopwatch statistics", cmd_profiling},
+    {"profiling_reset", "reset stopwatch statistics", cmd_profiling_reset},
 };
 
 void api_handle(const command_t *command)

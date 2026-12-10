@@ -1,0 +1,8 @@
+Практика 2.3.6, 2026-12-10
+Статическая проверка: 22/22.
+Сборка с PROFILING_ENABLED=1: 70824 байт BIN.
+Сборка с PROFILING_ENABLED=0: 69920 байт BIN.
+Экономия: 904 байт.
+В выключенном BIN присутствует ответ profiling is disabled in this build; символов profiling_start/profiling_stop в ELF нет.
+Проверка границы logging: добавление pico/stdlib.h вызвало ошибку No such file or directory; проверочное изменение отменено.
+На плате не проверялось: USB-устройство отсутствовало. Проверка курса статическая.
