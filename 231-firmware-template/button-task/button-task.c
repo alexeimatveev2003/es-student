@@ -4,7 +4,7 @@
 #include "systime/systime.h"
 
 #define BUTTON_PIN 15
-#define DEBOUNCE_US 20000u
+#define DEBOUNCE_US (20 * 1000)
 
 typedef enum {
     BUTTON_RELEASED,
