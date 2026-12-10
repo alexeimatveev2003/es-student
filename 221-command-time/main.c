@@ -7,6 +7,7 @@
 #include "command.h"
 #include "memory.h"
 #include "clock.h"
+#include "profiling.h"
 
 const uint BLINK_HALF_PERIOD_MS = 500;
 // Course table estimate: 585 cycles per term, about 4.7 s at 125 MHz.
@@ -49,6 +50,17 @@ void cmd_calc_pi(void)
 
 void cmd_clk_info(void) { clk_info(); }
 void cmd_uptime(void) { uptime(); }
+void cmd_clk_sys_low(void) { clk_sys_low(); }
+void cmd_clk_sys_default(void) { clk_sys_default(); }
+void cmd_main_time_exec(void)
+{
+    printf("iteration avg %.2f us, max %u us\n", profiling_avg_us(), (unsigned)profiling_max_us());
+}
+void cmd_main_time_reset(void)
+{
+    profiling_reset_max();
+    puts("max reset");
+}
 
 void cmd_info(void)
 {
@@ -89,6 +101,10 @@ const struct command_t commands[] = {
     { "clk_info", cmd_clk_info },
     { "uptime", cmd_uptime },
     { "calc_pi", cmd_calc_pi },
+    { "clk_sys_low", cmd_clk_sys_low },
+    { "clk_sys_default", cmd_clk_sys_default },
+    { "main_time_exec", cmd_main_time_exec },
+    { "main_time_reset", cmd_main_time_reset },
     { "info", cmd_info },
     { "version", cmd_version },
     { "ping", cmd_ping },
@@ -153,8 +169,10 @@ int main(void)
 {
     stdio_init_all();
     led_init();
+    profiling_init();
     while (1)
     {
+        profiling_iteration();
         blink();
         read_line();
     }

@@ -1,7 +1,23 @@
 #include "clock.h"
 #include "hardware/clocks.h"
 #include "pico/stdlib.h"
+#include "log.h"
 #include <stdio.h>
+
+const uint32_t CLK_SYS_LOW_KHZ = 62500;
+
+// By default set_sys_clock_pll() sources clk_peri from the 48 MHz USB PLL
+// when PICO_CLOCK_ADJUST_PERI_CLOCK_WITH_SYS_CLOCK is 0.
+static void clk_sys_set(uint32_t khz)
+{
+    if (set_sys_clock_khz(khz, false))
+        LOG_INF("clk_sys %u kHz\n", (unsigned)khz);
+    else
+        LOG_ERR("clk_sys %u kHz is not set\n", (unsigned)khz);
+}
+
+void clk_sys_low(void) { clk_sys_set(CLK_SYS_LOW_KHZ); }
+void clk_sys_default(void) { clk_sys_set(SYS_CLK_KHZ); }
 
 void clk_info(void)
 {
@@ -12,11 +28,13 @@ void clk_info(void)
         {"clk_usb", clk_usb, CLOCKS_FC0_SRC_VALUE_CLK_USB},
         {"clk_adc", clk_adc, CLOCKS_FC0_SRC_VALUE_CLK_ADC},
     };
+    printf("%-8s %9s %12s\n", "signal", "set_khz", "measured_khz");
     for (unsigned i = 0; i < sizeof(clocks) / sizeof(clocks[0]); i++)
-        printf("%s: configured %u kHz, measured %u kHz\n", clocks[i].name,
+        printf("%-8s %9u %12u\n", clocks[i].name,
                (unsigned)(clock_get_hz(clocks[i].clock) / 1000),
                (unsigned)frequency_count_khz(clocks[i].source));
-    printf("rosc: %u kHz\n", (unsigned)frequency_count_khz(CLOCKS_FC0_SRC_VALUE_ROSC_CLKSRC));
+    printf("%-8s %9s %12u\n", "rosc", "-",
+           (unsigned)frequency_count_khz(CLOCKS_FC0_SRC_VALUE_ROSC_CLKSRC));
 }
 
 void uptime(void)
