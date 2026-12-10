@@ -1,5 +1,6 @@
 #include "pico/stdlib.h"
 #include "api.h"
+#include "button-task.h"
 #include "firmware.h"
 #include "led-task.h"
 #include "logging/log.h"
@@ -10,6 +11,7 @@ int main(void)
 {
     stdio_init_all();
     led_task_init();
+    button_task_init();
     LOG_INF("%s %s\n", FIRMWARE_NAME, FIRMWARE_VERSION);
     stdio_text_protocol_init();
     profiling_stopwatch_init(0, "loop");
@@ -19,6 +21,7 @@ int main(void)
         profiling_start(0);
         profiling_start(2);
         led_task_handle();
+        button_task_handle();
         profiling_stop(2);
         profiling_start(1);
         const command_t *command = stdio_text_protocol_handle();
