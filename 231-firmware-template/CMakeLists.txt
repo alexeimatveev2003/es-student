@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.15)
+set(PICO_BOARD pico)
+set(PICO_PLATFORM rp2040)
+include(pico_sdk_import.cmake)
+project(231_firmware_template)
+pico_sdk_init()
+add_executable(${PROJECT_NAME}
+    main.c api/api.c stdio-text-protocol/stdio-text-protocol.c
+    profiling/profiling.c led/led.c logging/log.c device/device.c)
+target_link_libraries(${PROJECT_NAME} pico_stdlib pico_unique_id)
+target_include_directories(${PROJECT_NAME} PRIVATE api stdio-text-protocol profiling led logging device)
+target_compile_definitions(${PROJECT_NAME} PRIVATE DEVICE_BOARD="${PICO_BOARD}")
+pico_enable_stdio_usb(${PROJECT_NAME} 1)
+pico_enable_stdio_uart(${PROJECT_NAME} 0)
+pico_add_extra_outputs(${PROJECT_NAME})
