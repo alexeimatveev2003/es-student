@@ -1,0 +1,42 @@
+задание: 3.1.1
+проект: 311-adc
+устройство: 2e8a:000a
+серийный номер: 530328473075571C
+порт: COM3
+начало: 2026-12-11T18:24:31
+   0.000 --> 
+   0.547 --> help
+   0.547 <-- help
+   0.547 <-- help               list of commands
+   0.547 <-- button             button state and press count
+   0.547 <-- info               device passport
+   0.547 <-- get_voltage        voltage on GP26, ADC input 0
+   0.547 <-- uptime             time since reset
+   0.547 <-- pi_start           start calculation: pi_start [terms]
+   0.547 <-- pi                 calculation state or result
+   0.547 <-- led_enable         turn led on
+   0.547 <-- led_disable        turn led off
+   0.547 <-- led_blink          blink led
+   0.547 <-- led_period         set period: led_period <period_ms>
+   0.547 <-- profiling          stopwatch statistics
+   0.610 <-- profiling_reset    reset stopwatch statistics
+   1.547 --> info
+   1.610 <-- info
+   1.610 <-- name: es-adc
+   1.610 <-- version: 1.0.0
+   1.610 <-- project: 311-adc
+   1.610 <-- repo: https://github.com/alexeimatveev2003/es-student
+   1.610 <-- board: pico
+   1.610 <-- serial: 530328473075571C
+   1.610 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.610 <-- pico-sdk: 2.3.0
+   2.594 --> get_voltage
+   2.657 <-- get_voltage
+   2.657 <-- voltage: 0.549 V
+   3.641 --> get_voltage
+   3.703 <-- get_voltage
+   3.703 <-- voltage: 0.532 V
+   4.641 --> get_voltage
+   4.703 <-- get_voltage
+   4.703 <-- voltage: 0.672 V
+итог: отправлено кадров 6, принято строк 29
