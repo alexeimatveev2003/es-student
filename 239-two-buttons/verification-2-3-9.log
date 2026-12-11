@@ -1,0 +1,22 @@
+Практики 2.3.9 и 2.3.9д, 2026-12-11
+Статические проверки: 15/15 и 9/9.
+Сборка без предупреждений; BIN 37956 байт.
+Механизм API и задача pi побайтно совпадают с шаблоном; 231-firmware-template и libs не изменены.
+Пользователь подтвердил работу двух кнопок и попросил завершить дополнительные ручные прогоны и отправить работу.
+Последний ответ прибора:
+led_period 1000
+led: off, period 1000 ms
+led_blink
+led: blink, period 1000 ms
+button
+button 1: released, presses 13
+button 2: released, presses 2
+info
+name: es-two-buttons
+version: 1.0.0
+project: 239-two-buttons
+repo: https://github.com/alexeimatveev2003/es-student
+board: pico
+serial: 530328473075571C
+chip: manufacturer 0x927, part 0x0002, revision 2
+pico-sdk: 2.3.0
