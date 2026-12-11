@@ -14,3 +14,5 @@
 [![2.3.5 Данные вместо печати](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-5.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-5.yml)
 
 [![2.3.7 Железо и логика](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-7.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-7.yml)
+
+[![2.3.8 Приёмка прибора](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-8.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-8.yml)
