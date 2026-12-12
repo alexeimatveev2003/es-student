@@ -1,4 +1,5 @@
 #include "api/api-commands.h"
+#include "api/api.h"
 #include "button-task/button-task.h"
 #include "device/device.h"
 #include "profiling/profiling.h"
@@ -12,6 +13,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#define TELEMETRY_DEFAULT_PERIOD_MS 100
 
 static bool parse_u32(const char *text, uint32_t *result)
 {
@@ -46,6 +49,34 @@ static void cmd_get_temp(const command_t *command)
 {
     (void)command;
     printf("temp: %.1f C\n", platform_temp_read());
+}
+
+void api_print_telemetry(const telemetry_record_t *record)
+{
+    printf("tm: %llu %.3f %.1f\n", (unsigned long long)record->time_us,
+           record->voltage_v, record->temp_c);
+}
+
+static void cmd_tm_start(const command_t *command)
+{
+    uint32_t period_ms = TELEMETRY_DEFAULT_PERIOD_MS;
+    if (command->argc > 1 ||
+        (command->argc == 1 && !parse_u32(command->argv[0], &period_ms))) {
+        puts("error: usage tm_start [<period_ms>]");
+        return;
+    }
+    if (!telemetry_task_start(period_ms)) {
+        puts("error: period_ms must be at least 10");
+        return;
+    }
+    printf("telemetry: started, period %u ms\n", (unsigned)period_ms);
+}
+
+static void cmd_tm_stop(const command_t *command)
+{
+    (void)command;
+    telemetry_task_stop();
+    puts("telemetry: stopped");
 }
 
 static void cmd_uptime(const command_t *command)
@@ -144,6 +175,8 @@ const api_command_t api_commands[] = {
     {"info", "device passport", cmd_info},
     {"get_voltage", "voltage on GP26, ADC input 0", cmd_get_voltage},
     {"get_temp", "chip temperature, degrees Celsius", cmd_get_temp},
+    {"tm_start", "start telemetry: tm_start [period_ms]", cmd_tm_start},
+    {"tm_stop", "stop telemetry", cmd_tm_stop},
     {"uptime", "time since reset", cmd_uptime},
     {"pi_start", "start calculation: pi_start [terms]", cmd_pi_start},
     {"pi", "calculation state or result", cmd_pi},

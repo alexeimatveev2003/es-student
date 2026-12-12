@@ -21,6 +21,8 @@
 
 [![3.1.2 Измерение температуры](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-1-2.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-1-2.yml)
 
+[![3.1.3 Телеметрия измерений](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-1-3.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-1-3.yml)
+
 [![2.3.9 Изменение требований](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9.yml)
 
 [![2.3.9d Долгое нажатие](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9d.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9d.yml)
