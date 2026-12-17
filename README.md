@@ -23,6 +23,8 @@
 
 [![3.1.3 Телеметрия измерений](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-1-3.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-1-3.yml)
 
+[![3.1.4 Считывание данных в Python](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-1-4.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-1-4.yml)
+
 [![2.3.9 Изменение требований](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9.yml)
 
 [![2.3.9d Долгое нажатие](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9d.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9d.yml)
