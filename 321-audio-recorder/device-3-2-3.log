@@ -1,0 +1,64 @@
+задание: 3.2.3
+проект: 321-audio-recorder
+устройство: 2e8a:000a
+серийный номер: 530328473075571C
+порт: COM3
+начало: 2026-12-18T16:40:40
+   0.000 --> 
+   0.547 --> help
+   0.563 <-- help
+   0.563 <-- help               list of commands
+   0.563 <-- button             button state and press count
+   0.563 <-- info               device passport
+   0.563 <-- get_voltage        voltage on GP26, ADC input 0
+   0.563 <-- get_temp           chip temperature, degrees Celsius
+   0.563 <-- tm_start           start telemetry: tm_start [period_ms]
+   0.563 <-- tm_stop            stop telemetry
+   0.563 <-- charge_on          charge RC circuit through GP22
+   0.563 <-- charge_off         discharge RC circuit through GP22
+   0.563 <-- timer_blink_start  blink led by timer: timer_blink_start <period_ms>
+   0.563 <-- timer_blink_stop   stop timer blink, number of toggles
+   0.563 <-- cap_start          capture ADC: cap_start <N> <period_us>
+   0.563 <-- cap_dump           capture samples, interval range and handler load
+   0.563 <-- dma_cap            capture ADC block through DMA: dma_cap <N>
+   0.563 <-- uptime             time since reset
+   0.563 <-- pi_start           start calculation: pi_start [terms]
+   0.563 <-- pi                 calculation state or result
+   0.563 <-- led_enable         turn led on
+   0.563 <-- led_disable        turn led off
+   0.563 <-- led_blink          blink led
+   0.610 <-- led_period         set period: led_period <period_ms>
+   0.610 <-- profiling          stopwatch statistics
+   0.610 <-- profiling_reset    reset stopwatch statistics
+   1.547 --> info
+   1.610 <-- info
+   1.610 <-- name: es-recorder
+   1.610 <-- version: 1.0.0
+   1.610 <-- project: 321-audio-recorder
+   1.610 <-- repo: https://github.com/alexeimatveev2003/es-student
+   1.610 <-- board: pico
+   1.610 <-- serial: 530328473075571C
+   1.610 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.610 <-- pico-sdk: 2.3.0
+   2.547 --> dma_cap 1000
+   2.610 <-- dma_cap 1000
+   2.610 <-- dma_cap: 1000 samples in 22672 us, expected 22675 us, min 699 max 942 mean 937.9
+   3.047 --> dma_cap 4410
+   3.110 <-- dma_cap 4410
+   3.172 <-- dma_cap: 4410 samples in 100002 us, expected 100000 us, min 622 max 943 mean 939.3
+   3.547 --> dma_cap 8192
+   3.610 <-- dma_cap 8192
+   3.797 <-- dma_cap: 8192 samples in 185763 us, expected 185759 us, min 693 max 944 mean 939.7
+   4.047 --> uptime
+   4.110 <-- uptime
+   4.110 <-- uptime: 18502 ms
+   4.547 --> dma_cap 0
+   4.610 <-- dma_cap 0
+   4.610 <-- error: N must be 1..8192
+   5.047 --> dma_cap 9000
+   5.110 <-- dma_cap 9000
+   5.110 <-- error: N must be 1..8192
+   5.547 --> dma_cap
+   5.610 <-- dma_cap
+   5.610 <-- error: usage dma_cap <N>
+итог: отправлено кадров 10, принято строк 47

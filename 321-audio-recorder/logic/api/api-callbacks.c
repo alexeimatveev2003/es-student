@@ -1,6 +1,7 @@
 #include "api/api-commands.h"
 #include "api/api.h"
 #include "button-task/button-task.h"
+#include "block-task/block-task.h"
 #include "device/device.h"
 #include "profiling/profiling.h"
 #include "led-task/led-task.h"
@@ -155,6 +156,36 @@ static void cmd_cap_dump(const command_t *command)
     }
 }
 
+static void print_dma_cap(const uint16_t *samples, uint32_t count, uint32_t time_us)
+{
+    uint16_t min_code = samples[0], max_code = samples[0];
+    uint32_t sum = 0;
+    for (uint32_t i = 0; i < count; ++i) {
+        if (samples[i] < min_code) min_code = samples[i];
+        if (samples[i] > max_code) max_code = samples[i];
+        sum += samples[i];
+    }
+    uint64_t expected_us = (uint64_t)count * 1000000 / PLATFORM_SAMPLE_RATE_HZ;
+    printf("dma_cap: %u samples in %u us, expected %llu us, min %u max %u mean %.1f\n",
+           (unsigned)count, (unsigned)time_us, (unsigned long long)expected_us,
+           (unsigned)min_code, (unsigned)max_code, (double)sum / count);
+}
+
+static void cmd_dma_cap(const command_t *command)
+{
+    uint32_t count;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &count)) {
+        puts("error: usage dma_cap <N>");
+        return;
+    }
+    if (count == 0 || count > PLATFORM_BLOCK_MAX) {
+        puts("error: N must be 1..8192");
+        return;
+    }
+    if (telemetry_task_get_state() == TELEMETRY_STATE_RUN || !block_task_start(count, print_dma_cap))
+        puts("error: adc busy");
+}
+
 static void cmd_uptime(const command_t *command)
 {
     (void)command;
@@ -259,6 +290,7 @@ const api_command_t api_commands[] = {
     {"timer_blink_stop", "stop timer blink, number of toggles", cmd_timer_blink_stop},
     {"cap_start", "capture ADC: cap_start <N> <period_us>", cmd_cap_start},
     {"cap_dump", "capture samples, interval range and handler load", cmd_cap_dump},
+    {"dma_cap", "capture ADC block through DMA: dma_cap <N>", cmd_dma_cap},
     {"uptime", "time since reset", cmd_uptime},
     {"pi_start", "start calculation: pi_start [terms]", cmd_pi_start},
     {"pi", "calculation state or result", cmd_pi},
