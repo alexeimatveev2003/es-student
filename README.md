@@ -29,6 +29,8 @@
 
 [![3.2.1 Индикатор записи](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-2-1.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-2-1.yml)
 
+[![3.2.2 Захват по таймеру](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-2-2.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-2-2.yml)
+
 [![2.3.9 Изменение требований](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9.yml)
 
 [![2.3.9d Долгое нажатие](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9d.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9d.yml)
