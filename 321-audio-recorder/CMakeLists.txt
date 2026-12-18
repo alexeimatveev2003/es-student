@@ -21,11 +21,14 @@ target_link_libraries(platform PRIVATE pico_stdlib hardware_adc hardware_dma)
 add_library(logic STATIC
     logic/api/api.c logic/api/api-callbacks.c
     logic/led-task/led-task.c logic/button-task/button-task.c logic/pi-task/pi-task.c
-    logic/telemetry-task/telemetry-task.c logic/block-task/block-task.c)
+    logic/telemetry-task/telemetry-task.c logic/block-task/block-task.c
+    logic/stream-task/stream-task.c)
 target_include_directories(logic PUBLIC logic)
 target_link_libraries(logic PUBLIC stdio_text_protocol
     PRIVATE platform systime profiling device logging)
 add_executable(${PROJECT_NAME} main.c)
+# Fit a complete 1030-byte frame in USB's transmit FIFO without waiting for the host.
+target_compile_definitions(${PROJECT_NAME} PRIVATE CFG_TUD_CDC_TX_BUFSIZE=2048)
 target_link_libraries(${PROJECT_NAME} PRIVATE pico_stdlib logic platform profiling logging)
 pico_enable_stdio_usb(${PROJECT_NAME} 1)
 pico_enable_stdio_uart(${PROJECT_NAME} 0)
