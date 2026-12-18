@@ -14,9 +14,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #define TELEMETRY_DEFAULT_PERIOD_MS 100
 #define STREAM_BLINK_PERIOD_MS 250
+#define MIC_DEFAULT_WINDOW_MS 100
 
 static bool parse_u32(const char *text, uint32_t *result)
 {
@@ -172,6 +174,12 @@ static void print_dma_cap(const uint16_t *samples, uint32_t count, uint32_t time
            (unsigned)min_code, (unsigned)max_code, (double)sum / count);
 }
 
+static void start_block(uint32_t count, block_task_callback_t on_block)
+{
+    if (telemetry_task_get_state() == TELEMETRY_STATE_RUN || !block_task_start(count, on_block))
+        puts("error: adc busy");
+}
+
 static void cmd_dma_cap(const command_t *command)
 {
     uint32_t count;
@@ -183,8 +191,66 @@ static void cmd_dma_cap(const command_t *command)
         puts("error: N must be 1..8192");
         return;
     }
-    if (telemetry_task_get_state() == TELEMETRY_STATE_RUN || !block_task_start(count, print_dma_cap))
-        puts("error: adc busy");
+    start_block(count, print_dma_cap);
+}
+
+static void block_stats(const uint16_t *samples, uint32_t count,
+                        float *mean, float *rms, float *peak)
+{
+    uint32_t sum = 0;
+    for (uint32_t i = 0; i < count; ++i) sum += samples[i];
+    int32_t center = (int32_t)(sum / count);
+    uint64_t squares = 0;
+    uint32_t largest = 0;
+    for (uint32_t i = 0; i < count; ++i) {
+        int32_t deviation = (int32_t)samples[i] - center;
+        uint32_t size = deviation < 0 ? (uint32_t)-deviation : (uint32_t)deviation;
+        squares += (uint64_t)(deviation * deviation);
+        if (size > largest) largest = size;
+    }
+    *mean = (float)sum / count;
+    *rms = sqrtf((float)squares / count);
+    *peak = (float)largest;
+}
+
+static void print_mic_bias(const uint16_t *samples, uint32_t count, uint32_t time_us)
+{
+    (void)time_us;
+    float mean, rms, peak;
+    block_stats(samples, count, &mean, &rms, &peak);
+    printf("mic: bias %.3f V\n", platform_adc_volts(mean));
+}
+
+static void print_mic_level(const uint16_t *samples, uint32_t count, uint32_t time_us)
+{
+    (void)time_us;
+    float mean, rms, peak;
+    block_stats(samples, count, &mean, &rms, &peak);
+    uint32_t window_ms = ((uint64_t)count * 1000 + PLATFORM_SAMPLE_RATE_HZ / 2) / PLATFORM_SAMPLE_RATE_HZ;
+    printf("mic: level %.1f mV rms, peak %.1f mV, %u ms\n",
+           platform_adc_volts(rms) * 1000, platform_adc_volts(peak) * 1000, (unsigned)window_ms);
+}
+
+static void cmd_mic_bias(const command_t *command)
+{
+    (void)command;
+    start_block(PLATFORM_SAMPLE_RATE_HZ * MIC_DEFAULT_WINDOW_MS / 1000, print_mic_bias);
+}
+
+static void cmd_mic_level(const command_t *command)
+{
+    uint32_t window_ms = MIC_DEFAULT_WINDOW_MS;
+    if (command->argc > 1 ||
+        (command->argc == 1 && !parse_u32(command->argv[0], &window_ms))) {
+        puts("error: usage mic_level [<ms>]");
+        return;
+    }
+    uint64_t count = (uint64_t)window_ms * PLATFORM_SAMPLE_RATE_HZ / 1000;
+    if (count == 0 || count > PLATFORM_BLOCK_MAX) {
+        puts("error: ms must be 1..185");
+        return;
+    }
+    start_block((uint32_t)count, print_mic_level);
 }
 
 void api_send_frame(const stream_header_t *header, const uint8_t *data, uint32_t bytes)
@@ -197,7 +263,7 @@ static void cmd_stream_start(const command_t *command)
 {
     uint32_t bits = 16;
     if (command->argc > 1 ||
-        (command->argc == 1 && !parse_u32(command->argv[0], &bits)) || bits != 16) {
+        (command->argc == 1 && !parse_u32(command->argv[0], &bits)) || (bits != 8 && bits != 16)) {
         puts("error: usage stream_start [8|16]");
         return;
     }
@@ -373,6 +439,8 @@ const api_command_t api_commands[] = {
     {"cap_start", "capture ADC: cap_start <N> <period_us>", cmd_cap_start},
     {"cap_dump", "capture samples, interval range and handler load", cmd_cap_dump},
     {"dma_cap", "capture ADC block through DMA: dma_cap <N>", cmd_dma_cap},
+    {"mic_bias", "microphone DC bias, volts", cmd_mic_bias},
+    {"mic_level", "microphone rms and peak: mic_level [ms]", cmd_mic_level},
     {"stream_start", "start sample stream: stream_start [8|16]", cmd_stream_start},
     {"stream_stop", "stop sample stream and report totals", cmd_stream_stop},
     {"generate_tone", "PWM test tone: generate_tone <Hz>", cmd_generate_tone},

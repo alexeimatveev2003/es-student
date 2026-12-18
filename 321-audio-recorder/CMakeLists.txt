@@ -25,7 +25,7 @@ add_library(logic STATIC
     logic/stream-task/stream-task.c)
 target_include_directories(logic PUBLIC logic)
 target_link_libraries(logic PUBLIC stdio_text_protocol
-    PRIVATE platform systime profiling device logging)
+    PRIVATE platform systime profiling device logging m)
 add_executable(${PROJECT_NAME} main.c)
 # Fit a complete 1030-byte frame in USB's transmit FIFO without waiting for the host.
 target_compile_definitions(${PROJECT_NAME} PRIVATE CFG_TUD_CDC_TX_BUFSIZE=2048)

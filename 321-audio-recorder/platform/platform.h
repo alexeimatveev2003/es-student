@@ -14,6 +14,7 @@ void platform_charge_set(bool on);
 float platform_voltage_read(void);
 // Температура кристалла по встроенному датчику, градусы Цельсия.
 float platform_temp_read(void);
+float platform_adc_volts(float code);
 
 #define PLATFORM_CAPTURE_MAX 2000
 
