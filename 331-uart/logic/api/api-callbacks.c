@@ -59,6 +59,12 @@ static void cmd_edge(const command_t *command)
     if (!edge_task_start(mode, print_edge)) puts("error: edge is busy");
 }
 
+static void cmd_get_voltage(const command_t *command)
+{
+    (void)command;
+    printf("voltage: %.3f V\n", platform_voltage_read());
+}
+
 static void cmd_uptime(const command_t *command)
 {
     (void)command;
@@ -154,6 +160,7 @@ const api_command_t api_commands[] = {
     {"button", "button state and press count", cmd_button},
     {"info", "device passport", cmd_info},
     {"edge", "rise and fall of the RC line: edge pp|od", cmd_edge},
+    {"get_voltage", "RC node voltage on GP26", cmd_get_voltage},
     {"uptime", "time since reset", cmd_uptime},
     {"pi_start", "start calculation: pi_start [terms]", cmd_pi_start},
     {"pi", "calculation state or result", cmd_pi},
