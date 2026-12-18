@@ -61,6 +61,8 @@ int main(void)
         profiling_start(STOPWATCH_STREAM);
         stream_task_handle();
         profiling_stop(STOPWATCH_STREAM);
+        // Все задачи вернули управление: обновлять watchdog только здесь.
+        platform_watchdog_feed();
         profiling_stop(STOPWATCH_LOOP);
     }
 }

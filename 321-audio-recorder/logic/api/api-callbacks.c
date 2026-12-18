@@ -222,6 +222,52 @@ static void cmd_stream_stop(const command_t *command)
            (unsigned)stream_task_get_overruns());
 }
 
+static void cmd_generate_tone(const command_t *command)
+{
+    uint32_t freq_hz;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &freq_hz)) {
+        puts("error: usage generate_tone <Hz>");
+        return;
+    }
+    if (!platform_tone_set(freq_hz)) {
+        puts("error: Hz must be 0 or 20..20000");
+        return;
+    }
+    if (freq_hz == 0) puts("tone: off");
+    else printf("tone: %u Hz\n", (unsigned)freq_hz);
+}
+
+static void cmd_wdt_enable(const command_t *command)
+{
+    uint32_t timeout_ms;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &timeout_ms)) {
+        puts("error: usage wdt_enable <timeout_ms>");
+        return;
+    }
+    if (!platform_watchdog_enable(timeout_ms)) {
+        puts("error: timeout_ms must be 1..8388");
+        return;
+    }
+    printf("wdt: enabled, timeout %u ms\n", (unsigned)timeout_ms);
+}
+
+static void cmd_hang(const command_t *command)
+{
+    (void)command;
+    puts("hang: superloop stopped");
+    // Намеренное зависание суперцикла для проверки сторожевого таймера.
+    while (1) {
+    }
+}
+
+static void cmd_reset_reason(const command_t *command)
+{
+    (void)command;
+    uint32_t restarts;
+    bool watchdog = platform_watchdog_caused_reset(&restarts);
+    printf("reset: %s, restarts %u\n", watchdog ? "watchdog" : "other", (unsigned)restarts);
+}
+
 static void cmd_uptime(const command_t *command)
 {
     (void)command;
@@ -329,6 +375,10 @@ const api_command_t api_commands[] = {
     {"dma_cap", "capture ADC block through DMA: dma_cap <N>", cmd_dma_cap},
     {"stream_start", "start sample stream: stream_start [8|16]", cmd_stream_start},
     {"stream_stop", "stop sample stream and report totals", cmd_stream_stop},
+    {"generate_tone", "PWM test tone: generate_tone <Hz>", cmd_generate_tone},
+    {"wdt_enable", "enable watchdog: wdt_enable <timeout_ms>", cmd_wdt_enable},
+    {"hang", "stop superloop to test watchdog recovery", cmd_hang},
+    {"reset_reason", "last reset cause and consecutive watchdog resets", cmd_reset_reason},
     {"uptime", "time since reset", cmd_uptime},
     {"pi_start", "start calculation: pi_start [terms]", cmd_pi_start},
     {"pi", "calculation state or result", cmd_pi},

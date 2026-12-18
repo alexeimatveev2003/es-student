@@ -35,6 +35,8 @@
 
 [![3.2.4 Поток с двойной буферизацией](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-2-4.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-2-4.yml)
 
+[![3.2.6 Сторожевой таймер](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-2-6.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-2-6.yml)
+
 [![2.3.9 Изменение требований](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9.yml)
 
 [![2.3.9d Долгое нажатие](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9d.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9d.yml)

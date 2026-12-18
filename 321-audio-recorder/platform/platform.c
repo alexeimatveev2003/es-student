@@ -3,6 +3,9 @@
 #include "hardware/adc.h"
 #include "hardware/dma.h"
 #include "hardware/irq.h"
+#include "hardware/pwm.h"
+#include "hardware/clocks.h"
+#include "hardware/watchdog.h"
 
 // Вход АЦП: GP26, канал 0; опорное напряжение и число уровней кода.
 #define ADC_PIN 26
@@ -14,6 +17,41 @@
 
 // Выход заряда RC-цепи через внешний резистор.
 #define CHARGE_PIN 22
+#define TONE_PIN 20
+#define TONE_COUNT_HZ 1000000
+#define WATCHDOG_MAX_MS 8388
+
+static uint tone_slice;
+static bool watchdog_reset;
+static uint32_t watchdog_restarts;
+
+bool platform_tone_set(uint32_t freq_hz)
+{
+    if (freq_hz == 0) {
+        pwm_set_gpio_level(TONE_PIN, 0);
+        return true;
+    }
+    if (freq_hz < 20 || freq_hz > 20000) return false;
+    uint32_t period_us = TONE_COUNT_HZ / freq_hz;
+    pwm_set_wrap(tone_slice, (uint16_t)(period_us - 1));
+    pwm_set_gpio_level(TONE_PIN, (uint16_t)(period_us / 2));
+    return true;
+}
+
+bool platform_watchdog_enable(uint32_t timeout_ms)
+{
+    if (timeout_ms == 0 || timeout_ms > WATCHDOG_MAX_MS) return false;
+    watchdog_enable(timeout_ms, true);
+    return true;
+}
+
+void platform_watchdog_feed(void) { watchdog_update(); }
+
+bool platform_watchdog_caused_reset(uint32_t *restarts)
+{
+    *restarts = watchdog_restarts;
+    return watchdog_reset;
+}
 
 static const uint LED_PIN = PICO_DEFAULT_LED_PIN;
 static const uint BUTTON_PIN = 15;
@@ -269,6 +307,10 @@ uint32_t platform_blink_stop(void)
 
 void platform_init(void)
 {
+    watchdog_reset = watchdog_enable_caused_reboot();
+    if (watchdog_reset) watchdog_hw->scratch[0]++;
+    else watchdog_hw->scratch[0] = 0;
+    watchdog_restarts = watchdog_hw->scratch[0];
     stdio_init_all();
     gpio_init(LED_PIN);
     gpio_put(LED_PIN, false);
@@ -290,6 +332,13 @@ void platform_init(void)
     stream_channels[1] = dma_claim_unused_channel(true);
     irq_set_exclusive_handler(DMA_IRQ_0, on_stream_buffer);
     irq_set_enabled(DMA_IRQ_0, true);
+    gpio_set_function(TONE_PIN, GPIO_FUNC_PWM);
+    tone_slice = pwm_gpio_to_slice_num(TONE_PIN);
+    pwm_config tone_config = pwm_get_default_config();
+    pwm_config_set_clkdiv(&tone_config, (float)clock_get_hz(clk_sys) / TONE_COUNT_HZ);
+    pwm_init(tone_slice, &tone_config, false);
+    pwm_set_gpio_level(TONE_PIN, 0);
+    pwm_set_enabled(tone_slice, true);
 }
 void platform_led_set(bool on) { gpio_put(LED_PIN, on); }
 bool platform_button_read(void) { return !gpio_get(BUTTON_PIN); }

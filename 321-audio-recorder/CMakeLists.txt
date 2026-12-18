@@ -17,7 +17,7 @@ else()
 endif()
 add_library(platform STATIC platform/platform.c)
 target_include_directories(platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(platform PRIVATE pico_stdlib hardware_adc hardware_dma)
+target_link_libraries(platform PRIVATE pico_stdlib hardware_adc hardware_dma hardware_pwm hardware_watchdog)
 add_library(logic STATIC
     logic/api/api.c logic/api/api-callbacks.c
     logic/led-task/led-task.c logic/button-task/button-task.c logic/pi-task/pi-task.c
