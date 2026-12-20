@@ -17,11 +17,11 @@ else()
 endif()
 add_library(platform STATIC platform/platform.c)
 target_include_directories(platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(platform PRIVATE pico_stdlib hardware_adc hardware_uart)
+target_link_libraries(platform PRIVATE pico_stdlib hardware_adc hardware_uart hardware_dma hardware_irq)
 add_library(logic STATIC
     logic/api/api.c logic/api/api-callbacks.c
     logic/led-task/led-task.c logic/button-task/button-task.c logic/pi-task/pi-task.c
-    logic/edge-task/edge-task.c logic/uart-task/uart-task.c)
+    logic/edge-task/edge-task.c logic/uart-task/uart-task.c logic/block-task/block-task.c)
 target_include_directories(logic PUBLIC logic)
 target_link_libraries(logic PUBLIC stdio_text_protocol
     PRIVATE platform systime profiling device logging)

@@ -3,6 +3,7 @@
 #include "button-task/button-task.h"
 #include "edge-task/edge-task.h"
 #include "uart-task/uart-task.h"
+#include "block-task/block-task.h"
 #include "firmware.h"
 #include "led-task/led-task.h"
 #include "pi-task/pi-task.h"
@@ -54,6 +55,7 @@ int main(void)
         profiling_stop(STOPWATCH_EDGE);
         profiling_start(STOPWATCH_UART);
         uart_task_handle();
+        block_task_handle();
         profiling_stop(STOPWATCH_UART);
         profiling_stop(STOPWATCH_LOOP);
     }

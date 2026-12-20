@@ -3,6 +3,8 @@
 #include "hardware/adc.h"
 #include "hardware/uart.h"
 #include "hardware/gpio.h"
+#include "hardware/dma.h"
+#include "hardware/irq.h"
 #include "hardware/structs/uart.h"
 #include "hardware/regs/uart.h"
 
@@ -16,6 +18,35 @@
 #define UART1_TX_PIN 8
 #define UART1_RX_PIN 9
 #define UART_BAUD 115200
+
+static volatile uint8_t uart0_rx_buffer[128];
+static volatile uint32_t uart0_rx_count;
+static uint32_t uart0_rx_read;
+static int block_channel;
+static uint16_t block_samples[PLATFORM_BLOCK_MAX];
+static volatile bool block_ready;
+static volatile bool block_running;
+
+static void uart0_receive_irq(void)
+{
+    while (uart_is_readable(uart0)) {
+        uint8_t byte = (uint8_t)(uart_get_hw(uart0)->dr & 0xffu);
+        if (uart0_rx_count < sizeof(uart0_rx_buffer))
+            uart0_rx_buffer[uart0_rx_count++] = byte;
+    }
+}
+
+static void block_dma_irq(void)
+{
+    if (dma_channel_get_irq0_status(block_channel)) {
+        dma_channel_acknowledge_irq0(block_channel);
+        adc_run(false);
+        adc_fifo_drain();
+        adc_fifo_setup(false, false, 0, false, false);
+        block_running = false;
+        block_ready = true;
+    }
+}
 
 static uart_inst_t *uart_of(platform_uart_t uart)
 {
@@ -35,6 +66,10 @@ void platform_uart_clear(platform_uart_t uart)
     uart_inst_t *instance = uart_of(uart);
     while (uart_is_readable(instance)) (void)uart_get_hw(instance)->dr;
     uart_get_hw(instance)->rsr = 0;
+    if (uart == PLATFORM_UART0) {
+        uart0_rx_count = 0;
+        uart0_rx_read = 0;
+    }
 }
 
 bool platform_uart_put(platform_uart_t uart, uint8_t byte)
@@ -54,6 +89,10 @@ size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size)
 {
     uart_inst_t *instance = uart_of(uart);
     size_t count = 0;
+    if (uart == PLATFORM_UART0) {
+        while (uart0_rx_read < uart0_rx_count && count < size)
+            data[count++] = uart0_rx_buffer[uart0_rx_read++];
+    }
     while (uart_is_readable(instance) && count < size)
         data[count++] = (uint8_t)(uart_get_hw(instance)->dr & 0xffu);
     return count;
@@ -74,6 +113,44 @@ void platform_uart_parity_set(platform_uart_t uart, platform_parity_t parity)
     static const uart_parity_t parities[] = {UART_PARITY_NONE, UART_PARITY_EVEN, UART_PARITY_ODD};
     uart_set_format(uart_of(uart), 8, 1, parities[parity]);
 }
+
+void platform_uart_rx_irq_set(bool on)
+{
+    uart_set_irqs_enabled(uart0, on, false);
+}
+
+static void adc_free_running(void)
+{
+    adc_run(false);
+    adc_fifo_drain();
+    adc_select_input(ADC_CHANNEL);
+    adc_fifo_setup(true, true, 1, false, false);
+    adc_set_clkdiv(0);
+}
+
+bool platform_block_start(uint32_t count)
+{
+    if (block_running || count == 0 || count > PLATFORM_BLOCK_MAX) return false;
+    adc_free_running();
+    dma_channel_config config = dma_channel_get_default_config(block_channel);
+    channel_config_set_transfer_data_size(&config, DMA_SIZE_16);
+    channel_config_set_read_increment(&config, false);
+    channel_config_set_write_increment(&config, true);
+    channel_config_set_dreq(&config, DREQ_ADC);
+    block_ready = false;
+    block_running = true;
+    dma_channel_acknowledge_irq0(block_channel);
+    dma_channel_configure(block_channel, &config, block_samples, &adc_hw->fifo, count, false);
+    irq_set_exclusive_handler(DMA_IRQ_0, block_dma_irq);
+    dma_channel_set_irq0_enabled(block_channel, true);
+    irq_set_enabled(DMA_IRQ_0, true);
+    dma_channel_start(block_channel);
+    adc_run(true);
+    return true;
+}
+
+bool platform_block_done(void) { return block_ready; }
+const uint16_t *platform_block_samples(void) { return block_samples; }
 
 void platform_line_set(platform_line_mode_t mode, bool high)
 {
@@ -133,6 +210,9 @@ void platform_init(void)
     uart_init(uart1, UART_BAUD);
     gpio_set_function(UART1_TX_PIN, GPIO_FUNC_UART);
     gpio_set_function(UART1_RX_PIN, GPIO_FUNC_UART);
+    block_channel = dma_claim_unused_channel(true);
+    irq_set_exclusive_handler(UART0_IRQ, uart0_receive_irq);
+    irq_set_enabled(UART0_IRQ, true);
     adc_gpio_init(ADC_PIN);
     gpio_init(LINE_PIN);
     platform_line_set(PLATFORM_LINE_PUSH_PULL, false);

@@ -44,7 +44,7 @@ void uart_task_handle(void)
     case UART_QUIET:
         if (systime_us() - quiet_start >= QUIET_US) {
             rx_size += platform_uart_read(rx_uart, rx_data + rx_size, sizeof(rx_data) - rx_size);
-            if (rx_size < sizeof(rx_data) && !platform_uart_busy(rx_uart)) {
+            if (rx_size == sizeof(rx_data) || !platform_uart_busy(rx_uart)) {
                 uart_task_callback_t done = callback;
                 uint32_t errors = platform_uart_errors(rx_uart);
                 state = UART_IDLE;

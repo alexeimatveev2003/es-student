@@ -1,6 +1,7 @@
 #include "api/api-commands.h"
 #include "edge-task/edge-task.h"
 #include "uart-task/uart-task.h"
+#include "block-task/block-task.h"
 #include "button-task/button-task.h"
 #include "device/device.h"
 #include "profiling/profiling.h"
@@ -218,6 +219,125 @@ static void cmd_parity(const command_t *command)
     printf("parity: uart0 %s, uart1 %s\n", parity_name(rx), parity_name(tx));
 }
 
+static uint8_t block_tx[64];
+static bool block_irq_mode;
+
+static void print_block(const uint8_t *data, size_t size, uint32_t errors)
+{
+    platform_uart_rx_irq_set(false);
+    bool match = size <= sizeof(block_tx) && memcmp(data, block_tx, size) == 0;
+    printf("block %s: %u/64 %s, err:", block_irq_mode ? "irq" : "poll",
+           (unsigned)size, match ? "match" : "mismatch");
+    if (errors == 0) puts(" none");
+    else {
+        if (errors & PLATFORM_UART_FE) printf(" FE");
+        if (errors & PLATFORM_UART_PE) printf(" PE");
+        if (errors & PLATFORM_UART_BE) printf(" BE");
+        if (errors & PLATFORM_UART_OE) printf(" OE");
+        putchar('\n');
+    }
+}
+
+static void cmd_block(const command_t *command)
+{
+    if (command->argc != 1 ||
+        (strcmp(command->argv[0], "irq") != 0 && strcmp(command->argv[0], "poll") != 0)) {
+        puts("error: usage block irq|poll");
+        return;
+    }
+    platform_uart_loop_set(false);
+    platform_uart_baud_set(PLATFORM_UART0, 115200);
+    platform_uart_baud_set(PLATFORM_UART1, 115200);
+    platform_uart_parity_set(PLATFORM_UART0, PLATFORM_PARITY_NONE);
+    platform_uart_parity_set(PLATFORM_UART1, PLATFORM_PARITY_NONE);
+    platform_uart_rx_irq_set(false);
+    for (size_t i = 0; i < sizeof(block_tx); ++i) block_tx[i] = (uint8_t)i;
+    block_irq_mode = strcmp(command->argv[0], "irq") == 0;
+    if (!uart_task_start(PLATFORM_UART1, PLATFORM_UART0, block_tx, sizeof(block_tx), print_block)) {
+        puts("error: uart is busy");
+        return;
+    }
+    platform_uart_rx_irq_set(block_irq_mode);
+}
+
+static bool scope_rx_ready;
+static bool scope_block_ready;
+static uint32_t scope_baud;
+static uint8_t scope_rx[8];
+static size_t scope_rx_size;
+static uint32_t scope_errors;
+static const uint16_t *scope_samples;
+static uint32_t scope_sample_count;
+
+static void print_scope_if_ready(void)
+{
+    if (!scope_rx_ready || !scope_block_ready) return;
+    platform_uart_baud_set(PLATFORM_UART0, 115200);
+    platform_uart_baud_set(PLATFORM_UART1, 115200);
+    printf("scope: %u samples, %u Hz, %u baud, uart1 %.*s err:",
+           (unsigned)scope_sample_count, PLATFORM_SAMPLE_RATE_HZ, (unsigned)scope_baud,
+           (int)scope_rx_size, (const char *)scope_rx);
+    if (scope_errors == 0) puts(" none");
+    else {
+        if (scope_errors & PLATFORM_UART_FE) printf(" FE");
+        if (scope_errors & PLATFORM_UART_PE) printf(" PE");
+        if (scope_errors & PLATFORM_UART_BE) printf(" BE");
+        if (scope_errors & PLATFORM_UART_OE) printf(" OE");
+        putchar('\n');
+    }
+    for (uint32_t i = 0; i < scope_sample_count; ++i) {
+        if (i % 16 == 0 && i != 0) putchar('\n');
+        printf("%u%s", (unsigned)scope_samples[i], i % 16 == 15 ? "" : " ");
+    }
+    puts("\nscope: end");
+    scope_rx_ready = false;
+    scope_block_ready = false;
+}
+
+static void print_scope_rx(const uint8_t *data, size_t size, uint32_t errors)
+{
+    scope_rx_size = size < sizeof(scope_rx) ? size : sizeof(scope_rx);
+    memcpy(scope_rx, data, scope_rx_size);
+    scope_errors = errors;
+    scope_rx_ready = true;
+    print_scope_if_ready();
+}
+
+static void print_scope(const uint16_t *samples, uint32_t count)
+{
+    scope_samples = samples;
+    scope_sample_count = count;
+    scope_block_ready = true;
+    print_scope_if_ready();
+}
+
+static void cmd_scope(const command_t *command)
+{
+    uint32_t baud;
+    if (command->argc != 2 || !parse_u32(command->argv[0], &baud) ||
+        baud < 9600 || baud > 115200 || strlen(command->argv[1]) > 4) {
+        puts("error: usage scope <baud> <text>");
+        return;
+    }
+    platform_uart_loop_set(false);
+    platform_uart_baud_set(PLATFORM_UART0, baud);
+    platform_uart_baud_set(PLATFORM_UART1, baud);
+    platform_uart_parity_set(PLATFORM_UART0, PLATFORM_PARITY_NONE);
+    platform_uart_parity_set(PLATFORM_UART1, PLATFORM_PARITY_NONE);
+    scope_baud = baud;
+    scope_rx_ready = false;
+    scope_block_ready = false;
+    if (!block_task_start(PLATFORM_BLOCK_MAX, print_scope)) {
+        platform_uart_baud_set(PLATFORM_UART0, 115200);
+        platform_uart_baud_set(PLATFORM_UART1, 115200);
+        puts("error: adc busy");
+        return;
+    }
+    if (!uart_task_start(PLATFORM_UART0, PLATFORM_UART1,
+                         (const uint8_t *)command->argv[1], strlen(command->argv[1]), print_scope_rx))
+        puts("error: uart is busy");
+}
+
 static void cmd_get_voltage(const command_t *command)
 {
     (void)command;
@@ -354,6 +474,8 @@ const api_command_t api_commands[] = {
     {"baud_shift", "shift UART1 baud rate: baud_shift <percent>", cmd_baud_shift},
     {"text", "32 characters from UART1 to UART0", cmd_text},
     {"parity", "parity of UART0 and UART1: parity <rx> <tx>", cmd_parity},
+    {"block", "receive a 64-byte block: block irq|poll", cmd_block},
+    {"scope", "capture UART0 on ADC and relay through UART1: scope <baud> <text>", cmd_scope},
     {"get_voltage", "RC node voltage on GP26", cmd_get_voltage},
     {"adc_scan", "diagnostic codes on ADC channels 0..4", cmd_adc_scan},
     {"line", "hold GP22 for diagnostics: line pp|od 0|1", cmd_line},

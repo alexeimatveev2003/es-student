@@ -36,3 +36,11 @@ size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size);
 uint32_t platform_uart_errors(platform_uart_t uart);
 uint32_t platform_uart_baud_set(platform_uart_t uart, uint32_t baud);
 void platform_uart_parity_set(platform_uart_t uart, platform_parity_t parity);
+
+void platform_uart_rx_irq_set(bool on);
+
+#define PLATFORM_SAMPLE_RATE_HZ 500000
+#define PLATFORM_BLOCK_MAX 4096
+bool platform_block_start(uint32_t count);
+bool platform_block_done(void);
+const uint16_t *platform_block_samples(void);
