@@ -23,6 +23,7 @@ float platform_voltage_read(void);
 void platform_adc_scan(uint16_t codes[5]);
 
 typedef enum { PLATFORM_UART0, PLATFORM_UART1 } platform_uart_t;
+typedef enum { PLATFORM_PARITY_NONE, PLATFORM_PARITY_EVEN, PLATFORM_PARITY_ODD } platform_parity_t;
 #define PLATFORM_UART_FE 0x1u
 #define PLATFORM_UART_PE 0x2u
 #define PLATFORM_UART_BE 0x4u
@@ -33,3 +34,5 @@ bool platform_uart_put(platform_uart_t uart, uint8_t byte);
 bool platform_uart_busy(platform_uart_t uart);
 size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size);
 uint32_t platform_uart_errors(platform_uart_t uart);
+uint32_t platform_uart_baud_set(platform_uart_t uart, uint32_t baud);
+void platform_uart_parity_set(platform_uart_t uart, platform_parity_t parity);

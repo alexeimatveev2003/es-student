@@ -45,6 +45,8 @@
 
 [![3.3.2 Петля и перемычка](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-3-2.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-3-2.yml)
 
+[![3.3.3 Два модуля и допуск скорости](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-3-3.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-3-3.yml)
+
 
 [![2.3.9 Изменение требований](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9.yml)
 
