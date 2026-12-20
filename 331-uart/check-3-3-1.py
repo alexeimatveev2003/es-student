@@ -47,7 +47,7 @@ def printable(text):
 
 def talk(board):
     exchange = []
-    with serial.Serial(board.device, timeout=0.05) as port:
+    with serial.Serial(board.device, timeout=0.05, write_timeout=2) as port:
         time.sleep(0.2)
         port.reset_input_buffer()
         started = time.monotonic()
