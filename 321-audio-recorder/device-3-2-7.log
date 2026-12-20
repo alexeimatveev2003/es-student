@@ -1,0 +1,69 @@
+задание: 3.2.7
+проект: 321-audio-recorder
+устройство: 2e8a:000a
+серийный номер: 530328473075571C
+порт: COM3
+начало: 2026-12-20T15:01:03
+   0.000 --> 
+   0.547 --> help
+   0.547 <-- help
+   0.547 <-- help               list of commands
+   0.547 <-- button             button state and press count
+   0.547 <-- info               device passport
+   0.547 <-- get_voltage        voltage on GP26, ADC input 0
+   0.547 <-- get_temp           chip temperature, degrees Celsius
+   0.547 <-- tm_start           start telemetry: tm_start [period_ms]
+   0.547 <-- tm_stop            stop telemetry
+   0.547 <-- charge_on          charge RC circuit through GP22
+   0.547 <-- charge_off         discharge RC circuit through GP22
+   0.547 <-- timer_blink_start  blink led by timer: timer_blink_start <period_ms>
+   0.563 <-- timer_blink_stop   stop timer blink, number of toggles
+   0.563 <-- cap_start          capture ADC: cap_start <N> <period_us>
+   0.563 <-- cap_dump           capture samples, interval range and handler load
+   0.563 <-- dma_cap            capture ADC block through DMA: dma_cap <N>
+   0.563 <-- mic_bias           microphone DC bias, volts
+   0.563 <-- mic_level          microphone rms and peak: mic_level [ms]
+   0.563 <-- stream_start       start sample stream: stream_start [8|16]
+   0.563 <-- stream_stop        stop sample stream and report totals
+   0.563 <-- generate_tone      PWM test tone: generate_tone <Hz>
+   0.563 <-- wdt_enable         enable watchdog: wdt_enable <timeout_ms>
+   0.563 <-- hang               stop superloop to test watchdog recovery
+   0.563 <-- reset_reason       last reset cause and consecutive watchdog resets
+   0.563 <-- uptime             time since reset
+   0.563 <-- pi_start           start calculation: pi_start [terms]
+   0.563 <-- pi                 calculation state or result
+   0.563 <-- led_enable         turn led on
+   0.563 <-- led_disable        turn led off
+   0.563 <-- led_blink          blink led
+   0.563 <-- led_period         set period: led_period <period_ms>
+   0.609 <-- profiling          stopwatch statistics
+   0.609 <-- profiling_reset    reset stopwatch statistics
+   1.563 --> info
+   1.625 <-- info
+   1.625 <-- name: es-recorder
+   1.625 <-- version: 1.0.0
+   1.625 <-- project: 321-audio-recorder
+   1.625 <-- repo: https://github.com/alexeimatveev2003/es-student
+   1.625 <-- board: pico
+   1.625 <-- serial: 530328473075571C
+   1.625 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.625 <-- pico-sdk: 2.3.0
+   2.563 --> mic_bias
+   2.625 <-- mic_bias
+   2.688 <-- mic: bias 0.757 V
+   3.078 --> mic_level
+   3.141 <-- mic_level
+   3.203 <-- mic: level 6.8 mV rms, peak 217.5 mV, 100 ms
+   3.578 --> mic_level 50
+   3.641 <-- mic_level 50
+   3.641 <-- mic: level 8.3 mV rms, peak 188.5 mV, 50 ms
+   4.094 --> mic_level 185
+   4.156 <-- mic_level 185
+   4.281 <-- mic: level 5.4 mV rms, peak 237.7 mV, 185 ms
+   4.594 --> mic_level 0
+   4.656 <-- mic_level 0
+   4.656 <-- error: ms must be 1..185
+   5.109 --> mic_level 200
+   5.172 <-- mic_level 200
+   5.172 <-- error: ms must be 1..185
+итог: отправлено кадров 9, принято строк 53
