@@ -43,6 +43,8 @@
 
 [![3.2.7д Запись в 8 бит](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-2-7d.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-2-7d.yml)
 
+[![3.3.2 Петля и перемычка](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-3-2.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-3-3-2.yml)
+
 
 [![2.3.9 Изменение требований](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9.yml/badge.svg)](https://github.com/alexeimatveev2003/es-student/actions/workflows/check-2-3-9.yml)
 

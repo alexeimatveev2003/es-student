@@ -1,5 +1,7 @@
 #pragma once
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 void platform_init(void);
 void platform_led_set(bool on);
 bool platform_button_read(void);
@@ -10,4 +12,24 @@ typedef enum {
 } platform_line_mode_t;
 
 void platform_line_set(platform_line_mode_t mode, bool high);
+typedef struct {
+    unsigned function;
+    bool output;
+    bool high;
+} platform_line_state_t;
+platform_line_state_t platform_line_state(void);
 float platform_voltage_read(void);
+// Диагностика: ADC0..ADC3 на GP26..GP29 и встроенный датчик температуры ADC4.
+void platform_adc_scan(uint16_t codes[5]);
+
+typedef enum { PLATFORM_UART0, PLATFORM_UART1 } platform_uart_t;
+#define PLATFORM_UART_FE 0x1u
+#define PLATFORM_UART_PE 0x2u
+#define PLATFORM_UART_BE 0x4u
+#define PLATFORM_UART_OE 0x8u
+void platform_uart_loop_set(bool internal);
+void platform_uart_clear(platform_uart_t uart);
+bool platform_uart_put(platform_uart_t uart, uint8_t byte);
+bool platform_uart_busy(platform_uart_t uart);
+size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size);
+uint32_t platform_uart_errors(platform_uart_t uart);

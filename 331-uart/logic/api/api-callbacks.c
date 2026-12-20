@@ -1,5 +1,6 @@
 #include "api/api-commands.h"
 #include "edge-task/edge-task.h"
+#include "uart-task/uart-task.h"
 #include "button-task/button-task.h"
 #include "device/device.h"
 #include "profiling/profiling.h"
@@ -12,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 static bool parse_u32(const char *text, uint32_t *result)
 {
@@ -59,10 +61,81 @@ static void cmd_edge(const command_t *command)
     if (!edge_task_start(mode, print_edge)) puts("error: edge is busy");
 }
 
+static void cmd_loop(const command_t *command)
+{
+    if (command->argc != 1 ||
+        (strcmp(command->argv[0], "internal") != 0 && strcmp(command->argv[0], "pins") != 0)) {
+        puts("error: usage loop internal|pins");
+        return;
+    }
+    bool internal = strcmp(command->argv[0], "internal") == 0;
+    platform_uart_loop_set(internal);
+    printf("loop: %s\n", internal ? "internal" : "pins");
+}
+
+static void print_uart_result(const uint8_t *data, size_t size, uint32_t errors)
+{
+    printf("rx: %.*s err:", (int)size, (const char *)data);
+    if (errors == 0) {
+        puts(" none");
+        return;
+    }
+    if (errors & PLATFORM_UART_FE) printf(" FE");
+    if (errors & PLATFORM_UART_PE) printf(" PE");
+    if (errors & PLATFORM_UART_BE) printf(" BE");
+    if (errors & PLATFORM_UART_OE) printf(" OE");
+    putchar('\n');
+}
+
+static void cmd_echo(const command_t *command)
+{
+    if (command->argc != 1) {
+        puts("error: usage echo <text>");
+        return;
+    }
+    size_t size = strlen(command->argv[0]);
+    if (size > 32) {
+        puts("error: text longer than 32");
+        return;
+    }
+    if (!uart_task_start(PLATFORM_UART0, PLATFORM_UART0,
+                         (const uint8_t *)command->argv[0], size, print_uart_result))
+        puts("error: uart is busy");
+}
+
 static void cmd_get_voltage(const command_t *command)
 {
     (void)command;
     printf("voltage: %.3f V\n", platform_voltage_read());
+}
+
+static void cmd_adc_scan(const command_t *command)
+{
+    (void)command;
+    uint16_t codes[5];
+    platform_adc_scan(codes);
+    for (unsigned i = 0; i < 5; ++i)
+        printf("adc%u: raw %u\n", i, (unsigned)codes[i]);
+}
+
+static void cmd_line(const command_t *command)
+{
+    if (command->argc != 2 ||
+        (strcmp(command->argv[0], "pp") != 0 && strcmp(command->argv[0], "od") != 0) ||
+        (strcmp(command->argv[1], "0") != 0 && strcmp(command->argv[1], "1") != 0)) {
+        puts("error: usage line pp|od 0|1");
+        return;
+    }
+    if (edge_task_is_busy()) {
+        puts("error: edge is busy");
+        return;
+    }
+    platform_line_mode_t mode = strcmp(command->argv[0], "pp") == 0 ?
+        PLATFORM_LINE_PUSH_PULL : PLATFORM_LINE_OPEN_DRAIN;
+    platform_line_set(mode, command->argv[1][0] == '1');
+    platform_line_state_t pin = platform_line_state();
+    printf("GP22: function %u, %s, input %u\n", pin.function,
+           pin.output ? "output" : "input", (unsigned)pin.high);
 }
 
 static void cmd_uptime(const command_t *command)
@@ -160,7 +233,11 @@ const api_command_t api_commands[] = {
     {"button", "button state and press count", cmd_button},
     {"info", "device passport", cmd_info},
     {"edge", "rise and fall of the RC line: edge pp|od", cmd_edge},
+    {"loop", "UART0 loop mode: loop internal|pins", cmd_loop},
+    {"echo", "text through UART0 and back: echo <text>", cmd_echo},
     {"get_voltage", "RC node voltage on GP26", cmd_get_voltage},
+    {"adc_scan", "diagnostic codes on ADC channels 0..4", cmd_adc_scan},
+    {"line", "hold GP22 for diagnostics: line pp|od 0|1", cmd_line},
     {"uptime", "time since reset", cmd_uptime},
     {"pi_start", "start calculation: pi_start [terms]", cmd_pi_start},
     {"pi", "calculation state or result", cmd_pi},

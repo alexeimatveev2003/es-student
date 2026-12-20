@@ -1,0 +1,22 @@
+line pp 0
+GP22: function 5, output, input 0
+get_voltage
+voltage: 0.384 V
+get_voltage
+voltage: 0.400 V
+line pp 1
+GP22: function 5, output, input 1
+get_voltage
+voltage: 0.395 V
+get_voltage
+voltage: 0.393 V
+line pp 0
+GP22: function 5, output, input 0
+get_voltage
+voltage: 0.389 V
+get_voltage
+voltage: 0.388 V
+edge pp
+edge pp: timeout
+line pp 0
+GP22: function 5, output, input 0
